@@ -31,7 +31,7 @@ params:
 template:
   role: user
   content: |
-    Составь CHANGELOG.md для «{PROJECT_NAME}» в формате Keep a Changelog
+    Составь CHANGELOG.md для "{PROJECT_NAME}" в формате Keep a Changelog
     по истории git ниже. Выпуск {VERSION} от {RELEASE_DATE}.
 
     git log --oneline:
@@ -40,7 +40,7 @@ template:
     ```
 
     Требования:
-    - Заголовок «# Журнал изменений», затем «## [{VERSION}] - {RELEASE_DATE}».
+    - Заголовок "# Журнал изменений", затем "## [{VERSION}] - {RELEASE_DATE}".
     - Группы только из набора: ### Добавлено (feat), ### Изменено (refactor, perf), ### Исправлено (fix), ### Удалено. Пустые группы не выводи.
     - Коммиты chore, docs, test, ci и merge в журнал не включай.
     - Каждый пункт - одно изменение по-русски, понятное игроку или разработчику, без хешей коммитов.

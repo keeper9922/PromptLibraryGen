@@ -1,12 +1,12 @@
 template: doc_data_schema
 template_version: 1.0.0
 cases:
-  - name: laser_maze_level
-    params_file: ../examples/example_laser_maze/params.yaml
-    output_file: ../examples/example_laser_maze/docs/level_format.md
+  - name: coherent
+    params_file: ../examples/example_coherent/params.yaml
+    output_file: ../examples/example_coherent/docs/data_schema.md
     expect:
       headings: ["## Назначение файла", "## Поля", "## JSON Schema", "## Пример"]
-      code_blocks: [json, json]
-      must_contain: ["https://json-schema.org/draft/2020-12/schema", "\"additionalProperties\": false", "\"enum\"", "par_moves", "splitter", "\"multipleOf\": 15", "level_03"]
-      must_not_contain: ["color", "prism", "\"speed\"", "draft-04"]
+      code_blocks: ["json", "json"]
+      must_contain: ["https://json-schema.org/draft/2020-12/schema", "\"additionalProperties\": false", "interactionDistance", "maxThrowPower", "\"carryLayer\"", "\"maximum\": 31", "Interaction Settings.asset"]
+      must_not_contain: ["m_Script", "par_moves", "\"enum\"", "draft-04"]
       max_words: 1200

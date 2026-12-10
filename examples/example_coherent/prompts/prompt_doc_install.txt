@@ -1,31 +1,39 @@
 Ты технический писатель. Составь раздел «Установка и запуск» для
-разработчика, который впервые открывает Unity-проект игры «Лазерный лабиринт».
+разработчика, который впервые открывает Unity-проект игры «Coherent».
 
 Исходные данные (других фактов нет):
-Исходный код: https://github.com/<owner>/laser-maze.git
-Версия Unity: 6000.0.32f1
+Исходный код: https://github.com/keeper9922/jigsawgame.git
+Версия Unity: 6000.3.18f1
 Платформы: Windows 10/11 x64
 Требования:
 - Windows 10/11 x64, 8 ГБ ОЗУ, видеокарта с поддержкой DirectX 11
 - Unity Hub 3.x
-- Unity 6000.0.32f1 с модулем Windows Build Support (IL2CPP)
-- Git 2.40 или новее
+- Unity 6000.3.18f1 (сборка под Windows на Mono входит в редактор, отдельный модуль IL2CPP не нужен)
+- Git 2.40 или новее и Git LFS 3.x (модели, текстуры и аудио хранятся в LFS)
+- Odin Inspector (платный ассет из Asset Store), в репозиторий не входит
 Шаги установки:
-- Установить Unity Hub и через него Unity 6000.0.32f1 с модулем Windows Build Support (IL2CPP)
-- Клонировать репозиторий: git clone https://github.com/<owner>/laser-maze.git
-- В Unity Hub нажать Add → Add project from disk и выбрать папку laser-maze
+- Установить Unity Hub и через него Unity 6000.3.18f1
+- Установить Git LFS и один раз выполнить git lfs install
+- Клонировать репозиторий: git clone https://github.com/keeper9922/jigsawgame.git
+- В Unity Hub нажать Add → Add project from disk и выбрать папку jigsawgame
 - Открыть проект и дождаться импорта ассетов и пакетов
-- Открыть сцену Assets/Scenes/Boot.unity
-- Нажать Play
+- Открыть сцену Assets/_Project/Scenes/MainMenu.unity
+- Нажать Play. Системный префаб Resources/Systems.prefab (TickSystem, ScoreManager, SpawnManager) создаётся автоматически до загрузки сцены
+- Импортировать Odin Inspector через Package Manager → My Assets (ставится в Assets/Plugins/Sirenix)
 Настройки сборки:
-- Build Profile - Windows, архитектура x86_64
-- Scripting Backend - IL2CPP
-- Scenes In Build - Boot, MainMenu, Game
-- Разрешение по умолчанию - 1920x1080, Fullscreen Window
-Результат сборки: Builds/Windows/LaserMaze.exe
+- Build Profile - Windows (Assets/_Project/Settings/Build Profiles/New Windows Profile.asset), архитектура x86_64
+- Scripting Backend - Mono
+- Scenes In Build - MainMenu, IntroLevel, LevelAfter, DeathScene (Level1 в списке, но выключена)
+- Разрешение по умолчанию - 1024x768, Fullscreen Window
+- Render Pipeline - URP, ассет Assets/_Project/Settings/PC_RPAsset.asset
+- Active Input Handling - Both (Input System 1.19 и старый Input Manager)
+Результат сборки: Builds/Windows/JigsawGame.exe
 Известные проблемы:
-- Розовые материалы после открытия - в Project Settings → Graphics не назначен URP Asset; назначить Assets/Settings/URP-Default.asset
-- Ошибки Input System при первом запуске - согласиться на перезапуск редактора с новым бэкендом ввода
+- Без Git LFS вместо моделей и текстур скачиваются текстовые указатели: объекты пропадают, материалы розовые. Выполнить git lfs install и git lfs pull
+- Laser.cs (строка 57) ссылается на тип LaserRetract, которого нет в проекте. Если редактор показывает ошибку компиляции, добавить этот класс или убрать проверку
+- В Build Settings остались выключенные записи на несуществующие сцены Assets/Room1.unity и ParticlePack/Scenes/Main Scene. Удалить их, чтобы не путали
+- Odin Inspector исключён из репозитория (.gitignore). Если он был установлен локально, на объектах, которые его используют, появится Missing Script. Установить Odin из Asset Store
+- Ошибки компиляции «The type or namespace name 'Sirenix' could not be found» — не установлен Odin Inspector; импортировать его из Asset Store
 
 Структура ответа строго такая, заголовки дословно:
 ## Системные требования

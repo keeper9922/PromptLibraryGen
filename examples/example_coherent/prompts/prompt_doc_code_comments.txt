@@ -1,44 +1,101 @@
 Ты ведущий C#-разработчик Unity. Добавь документирующие
-XML-комментарии к скрипту BeamTracer.cs.
-Контекст: Статический класс трассировки лазерного луча. Его вызывает LaserEmitter после каждого поворота зеркала, а результат рисует BeamRenderer.
+XML-комментарии к скрипту Laser.cs.
+Контекст: Компонент лазерного излучателя (пространство имён JigsawGame.Gameplay.Lasers). Каждый кадр в LateUpdate строит путь луча через Physics.Raycast. Если луч попал в объект с ILaserInteractable (LaserReflect, LaserRedirect), тот меняет позицию и направление луча и решает, продолжать ли его. Путь рисуется LineRenderer, а в конец луча ставится объект endPoint; по нему LaserReceiver узнаёт о попадании (триггер с тегом LaserEndPoint). Закомментированный блок с тегами Reflect и Retract — старая реализация, оставленная до перехода на интерфейс.
 
 Код:
 ```csharp
-using System.Collections.Generic;
 using UnityEngine;
 
-public static class BeamTracer
+namespace JigsawGame.Gameplay.Lasers
 {
-    public const int MaxBounces = 32;
-    public const float MaxDistance = 100f;
-
-    public static List<Vector3> Trace(Vector3 origin, Vector3 direction, LayerMask mask, List<IBeamInteractable> hits)
+    public interface ILaserInteractable
     {
-        var points = new List<Vector3> { origin };
-        for (int i = 0; i < MaxBounces; i++)
+        bool ProcessLaser(ref Vector3 position, ref Vector3 direction, RaycastHit hit);
+    }
+public class Laser : MonoBehaviour
+{
+    public Transform endPoint;
+    public LayerMask laserIgnoreMask;
+    public int maxReflections = 10;
+    public float maxDistance = 1000f;
+
+    private LineRenderer _lr;
+    private Vector3[] _positions;
+    private Vector3 _finalPos; // считаем последнюю точку
+    private int _currentPositions;
+    
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private void Start()
+    {
+        _lr = GetComponent<LineRenderer>();
+        _positions = new Vector3[maxReflections+1]; // +1 для начальной точки
+        endPoint = Instantiate(endPoint, transform.position, Quaternion.identity);
+    }
+
+    // Update is called once per frame
+    private void LateUpdate()
+    {
+        _lr.SetPosition(0, transform.position);
+        CalculateLaserPath();
+        UpdateLineRenderer();
+        UpdateEndPoint();
+    }
+
+    private void CalculateLaserPath()
+    {
+        _currentPositions = 1;
+        var currentPosition = transform.position;
+        var currentDirection = transform.forward;
+        for (var i = 1; i < maxReflections; i++)
         {
-            if (!Physics.Raycast(origin, direction, out RaycastHit hit, MaxDistance, mask))
+            if (Physics.Raycast(currentPosition, currentDirection, out var hit, maxDistance, laserIgnoreMask))
             {
-                points.Add(origin + direction * MaxDistance);
+                _positions[_currentPositions] = hit.point;
+                _currentPositions++;
+                /*if (hit.collider.CompareTag("Reflect"))
+                {
+                    currentDirection = Vector3.Reflect(currentDirection, hit.normal);
+                    currentPosition = hit.point + currentDirection * 0.001f; // избегаем самопересечения
+                }
+
+                if (hit.collider.CompareTag("Retract"))
+                {
+                    if (hit.collider.TryGetComponent(out LaserRetract retract))
+                    {
+                        retract.StartLaser();
+                    }
+                }*/
+                if (hit.collider.TryGetComponent(out ILaserInteractable laserInteractable))
+                {
+                    var shouldContinue = laserInteractable.ProcessLaser(ref currentPosition, ref currentDirection, hit);
+                    currentPosition += currentDirection * 0.001f;
+                    if (!shouldContinue) break;
+                }
+                else break;
+            }
+            else
+            {
+                _positions[_currentPositions] = currentDirection * maxDistance;
                 break;
             }
-            points.Add(hit.point);
-            var target = hit.collider.GetComponent<IBeamInteractable>();
-            if (target == null)
-                break;
-            hits.Add(target);
-            if (!target.TryReflect(direction, hit.normal, out Vector3 reflected))
-                break;
-            origin = hit.point + reflected * 0.001f;
-            direction = reflected;
         }
-        return points;
     }
-
-    public static Vector3 Reflect(Vector3 direction, Vector3 normal)
+    private void UpdateLineRenderer()
     {
-        return Vector3.Reflect(direction, normal).normalized;
+        _lr.positionCount = _currentPositions;
+        for (var i = 1; i < _currentPositions; i++)
+            _lr.SetPosition(i, _positions[i]);
     }
+    private void UpdateEndPoint()
+    {
+        if (_currentPositions > 1)
+        {
+            endPoint.position = _positions[_currentPositions-1];
+            return; 
+        }
+        endPoint.position = transform.forward * maxDistance;
+    }
+}
 }
 ```
 

@@ -1,35 +1,45 @@
-Ты архитектор Unity-проекта. Опиши архитектуру 3D-игры «Лазерный лабиринт»
+Ты архитектор Unity-проекта. Опиши архитектуру 3D-игры «Coherent»
 для разработчика, который будет её сопровождать.
 
 Исходные данные (других фактов нет):
-Версия Unity: 6000.0.32f1
+Версия Unity: 6000.3.18f1
 Сцены:
-- Boot - загрузка настроек и сохранения, переход в меню
-- MainMenu - главное меню и выбор уровня
-- Game - общая сцена, в которой строится любой уровень из JSON
+- MainMenu - главное меню, запуск уровня по индексу сцены (MenuManager)
+- IntroLevel - первый игровой уровень: лазерные головоломки, переноска объектов, зарядники энергии
+- LevelAfter - следующий уровень, загружается по buildIndex + 1 через LevelLoader
+- DeathScene - экран смерти при обнулении энергии, показывает счёт (GameOverUI)
+- Level1 - уровень в разработке, из сборки исключён
 Скрипты (модули):
-- GameBootstrap - инициализация сервисов при старте; зависит от SaveService
-- LevelLoader - читает JSON уровня и создаёт объекты из префабов; зависит от LevelData
-- LevelData - сериализуемая модель уровня; без зависимостей
-- LaserEmitter - испускает луч и строит его путь; зависит от BeamTracer
-- BeamTracer - трассировка луча через Physics.Raycast и Vector3.Reflect с ограничением числа отражений; зависит от IBeamInteractable
-- IBeamInteractable - интерфейс объектов, реагирующих на луч
-- Mirror - плоское зеркало, реализует IBeamInteractable
-- BeamSplitter - делитель луча, реализует IBeamInteractable
-- Receiver - приёмник, сообщает об освещении; реализует IBeamInteractable
-- BeamRenderer - отрисовка пути луча через LineRenderer; зависит от LaserEmitter
-- MirrorSelector - выбор зеркала мышью и поворот клавишами; зависит от Mirror, UndoStack
-- UndoStack - история поворотов для Ctrl+Z
-- LevelGoal - проверяет, что освещены все приёмники; зависит от Receiver
-- SaveService - чтение и запись save.json
-- UIManager - меню, пауза, экран победы; зависит от LevelGoal, SaveService
-Данные: Уровни - JSON-файлы в Assets/StreamingAssets/Levels/. Прогресс игрока хранится в save.json в Application.persistentDataPath. Сервера и базы данных нет.
+- SystemsBootstrap (Core) - до загрузки первой сцены создаёт Resources/Systems.prefab и помечает его DontDestroyOnLoad; без зависимостей в коде
+- TickSystem (Core) - глобальный тик раз в 0,2 с (событие OnTick) и раз в 1 с (OnTick5); без зависимостей
+- ScoreManager (Core) - синглтон счёта уровня и общего счёта, бонус за оставшуюся энергию; без зависимостей
+- SpawnManager (Core) - синглтон, создаёт игрока на Spawnpoint и завершает уровень; зависит от ScoreManager, Spawnpoint, Energy
+- LevelLoader (Core) - переход между сценами с анимацией; зависит от SpawnManager, ScoreManager
+- FirstPersonController (Player) - движение, прыжок и спринт от первого лица; зависит от JigSawInputActions, SingletonCharacter
+- CameraRotation (Player) - обзор мышью и наклон камеры; зависит от JigSawInputActions, FirstPersonController, SingletonCharacter
+- Energy (Player/Energy) - запас энергии игрока, события Changed и Depleted; без зависимостей
+- EnergyDrain, SprintEnergyCost, CarryEnergyCost, PlayerDeath (Player/Energy) - расход энергии и смерть при обнулении; зависят от Energy, а также от FirstPersonController, Interactor, SpawnManager, ScoreManager
+- Interactor (Player/Interaction) - машина состояний взаимодействия; зависит от InteractionContext, InteractionScanner, IInteractionState, InteractionSettings
+- IdleState, CarryState, InspectState (Player/Interaction/States) - состояния: свободен, несёт объект, осматривает объект; зависят от InteractionContext, ICarryable, IInspectable, IInteractable, ThrowCharger, TrajectoryPredictor
+- InteractionScanner (Player/Interaction) - луч из камеры ищет объект под прицелом и показывает подсказку; зависит от IInteractable, UIManager, OnHoverInfo
+- ICarryable, IInspectable, IInteractable, InteractionSettings (Interaction) - контракты объектов и ScriptableObject с настройками; без зависимостей
+- Laser (Gameplay/Lasers) - луч через Physics.Raycast с ограничением числа отражений, отрисовка LineRenderer; объявляет интерфейс ILaserInteractable
+- LaserReflect, LaserRedirect (Gameplay/Lasers) - отражение и перенаправление луча; реализуют ILaserInteractable
+- LaserReceiver (Gameplay/Lasers) - триггер на точку попадания луча (тег LaserEndPoint), вызывает UnityEvent; связан с дверьми через инспектор
+- EnergyCharger и наследники (Gameplay/Chargers) - мгновенная, постепенная и интерактивная зарядка энергии; зависят от Energy, TickSystem, IInteractable
+- GrabbableObject, PhysicsButton, LaserDoorController, CarryPointCheckbox (Gameplay/Puzzles) - переносимые объекты, физические кнопки, двери и точки установки; GrabbableObject реализует ICarryable
+- UIManager, EnergyHudView, ThrowPowerView, GameOverUI (UI) - подсказки, HUD энергии, шкала силы броска, экран счёта; зависят от Energy, EnergyDrain, Interactor, ScoreManager
+- MonitorScreen, MonitorGraphicRaycaster (UI/Diegetic) - UI на мониторах внутри мира, клики через лучи из камеры; зависят друг от друга
+Данные: Уровни - отдельные сцены в Assets/_Project/Scenes, порядок задаёт список сцен сборки. Настройки взаимодействия лежат в ScriptableObject Assets/_Project/Data/Interaction Settings.asset, схема ввода - в Assets/JigSawInputActions.inputactions. Счёт и энергия хранятся только в памяти (ScoreManager живёт на DontDestroyOnLoad-префабе Systems). Сохранений на диск, сервера и базы данных нет.
 Ограничения и решения:
-- одна сцена Game для всех уровней, уровень строится из JSON во время выполнения
-- луч пересчитывается только после поворота зеркала, а не каждый кадр
-- не более 32 отражений на один луч, чтобы исключить зацикливание
-- все объекты, реагирующие на луч, реализуют IBeamInteractable
-- зеркала поворачиваются только вокруг вертикальной оси с шагом 15 градусов
+- каждый уровень - отдельная сцена, переход на следующую по buildIndex + 1
+- глобальные системы существуют в единственном экземпляре и создаются SystemsBootstrap до загрузки сцены
+- луч лазера пересчитывается каждый кадр в LateUpdate
+- не более maxReflections = 10 отражений на луч, дальность maxDistance = 1000
+- объекты, меняющие путь луча, реализуют ILaserInteractable; приёмники срабатывают по триггеру с тегом LaserEndPoint
+- игрок взаимодействует с объектами только через ICarryable, IInspectable и IInteractable
+- периодическая логика (зарядка, расход энергии) идёт через тик TickSystem (0,2 с), а не через Update
+- весь игровой код - одна сборка JigsawGame.Runtime (Input System, Cinemachine, TextMeshPro, UGUI, URP)
 Схема: mermaid
 
 Структура ответа строго такая, заголовки дословно:

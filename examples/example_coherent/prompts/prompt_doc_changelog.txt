@@ -1,25 +1,28 @@
-Составь CHANGELOG.md для «Лазерный лабиринт» в формате Keep a Changelog
-по истории git ниже. Выпуск 0.1.0 от 2026-12-10.
+Составь CHANGELOG.md для «JigsawGame» в формате Keep a Changelog
+по истории git ниже. Выпуск 1.7.1 от 2026-09-24.
 
 git log --oneline:
 ```
-9f1c2ab feat: save progress to save.json
-8e7d3c1 feat: stars by par_moves on victory screen
-7a6b5c4 fix: beam passed through mirror edge at 45 degrees
-6c5d4e3 feat: undo last rotation with Ctrl+Z
-5b4c3d2 refactor: recalc beam only after rotation
-4a3b2c1 docs: update README
-3f2e1d0 feat: beam splitter
-2e1d0c9 feat: level selection screen
-1d0c9b8 chore: bump URP to 17.0.3
-0c9b8a7 feat: load levels from StreamingAssets JSON
-fb8a796 feat: rotatable flat mirrors (Q/E, 15 deg)
-ea79685 feat: laser emitter and beam tracing with Raycast
-d968574 chore: init Unity 6 project
+feat: energy with constant drain, sprint and carry costs
+feat: game over screen with level and total score
+feat: score bonus for remaining energy
+feat: instant, gradual and interactive energy chargers
+feat: carry, inspect and throw objects with charged throw and trajectory
+feat: laser reflect and redirect through ILaserInteractable
+feat: laser receivers open laser doors
+feat: physics buttons and carry points
+feat: diegetic monitors clicked by aim
+feat: terminal-style main menu
+refactor: interaction state machine (Idle, Carry, Inspect)
+refactor: periodic logic through TickSystem
+refactor: global systems created by SystemsBootstrap
+docs: script dependencies map
+chore: move project to Unity 6000.3.18f1
+chore: store assets in Git LFS
 ```
 
 Требования:
-- Заголовок «# Журнал изменений», затем «## [0.1.0] - 2026-12-10».
+- Заголовок «# Журнал изменений», затем «## [1.7.1] - 2026-09-24».
 - Группы только из набора: ### Добавлено (feat), ### Изменено (refactor, perf), ### Исправлено (fix), ### Удалено. Пустые группы не выводи.
 - Коммиты chore, docs, test, ci и merge в журнал не включай.
 - Каждый пункт - одно изменение по-русски, понятное игроку или разработчику, без хешей коммитов.

@@ -122,6 +122,7 @@ def render_file(template_id, params_path):
 def check_output(text, expect):
     """Возвращает метрики качества ответа модели по тестовому сценарию."""
     lines = {line.strip() for line in text.splitlines()}
+    low = text.casefold()  # содержимое сверяется без учёта регистра
     headings = expect.get("headings", [])
     must = expect.get("must_contain", [])
     must_not = expect.get("must_not_contain", [])
@@ -134,8 +135,8 @@ def check_output(text, expect):
     counts_ok = all(text.count(s) == n for s, n in expect.get("count", {}).items())
     return {
         "format": (format_ok, len(headings), blocks_ok and counts_ok),
-        "coverage": (sum(s in text for s in must), len(must)),
-        "hallucinations": [s for s in must_not if s in text],
+        "coverage": (sum(s.casefold() in low for s in must), len(must)),
+        "hallucinations": [s for s in must_not if s.casefold() in low],
         "words": (words, expect.get("max_words")),
     }
 
@@ -150,7 +151,7 @@ def run_tests(test_dir):
                          "", "", "", "", "FAIL"))
             continue
         for case in spec["cases"]:
-            params_path = test_path.parent / case["params_file"]
+            params_path = (test_path.parent / case["params_file"]).resolve()
             try:
                 prompt = render_file(spec["template"], params_path)
                 left = PLACEHOLDER.findall(prompt)
@@ -158,7 +159,7 @@ def run_tests(test_dir):
             except TemplateError as e:
                 rows.append((spec["template"], case["name"], "нет", str(e), "", "", "", "", "FAIL"))
                 continue
-            out_path = test_path.parent / case.get("output_file", "")
+            out_path = (test_path.parent / case.get("output_file", "")).resolve()
             if not case.get("output_file") or not out_path.is_file():
                 rows.append((spec["template"], case["name"], subst, "нет ответа", "", "", "", "", "—"))
                 continue
@@ -169,7 +170,7 @@ def run_tests(test_dir):
                       and not m["hallucinations"] and (max_words is None or words <= max_words))
             rows.append((
                 spec["template"], case["name"], subst,
-                f"{f_ok}/{f_all}" + ("" if extra_ok else ", блоки ✗"),
+                (f"{f_ok}/{f_all}" if f_all else "—") + ("" if extra_ok else ", блоки ✗"),
                 f"{c_ok}/{c_all} ({100 * c_ok // max(c_all, 1)}%)",
                 ", ".join(m["hallucinations"]) or "0",
                 f"{words}/{max_words}",

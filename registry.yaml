@@ -1,0 +1,49 @@
+library:
+  name: laser-maze-docs-prompts
+  version: 1.0.0
+  author: Эльдаров А. А.
+  description: >
+    Библиотека параметризованных шаблонов промптов для генерации
+    технической документации десктопной 3D-игры-головоломки на Unity,
+    построенной на отражении и направлении лазерного луча.
+  program_type: desktop
+  placeholder_style: "{VARIABLE_NAME}"
+  language: ru
+
+templates:
+  - id: doc_info
+    version: 1.0.0
+    path: templates/doc_info.yaml
+    description: Раздел «Об игре»
+  - id: doc_install
+    version: 1.0.0
+    path: templates/doc_install.yaml
+    description: Раздел «Установка и запуск» Unity-проекта
+  - id: doc_architecture
+    version: 1.0.0
+    path: templates/doc_architecture.yaml
+    description: Описание архитектуры Unity-проекта
+  - id: doc_data_schema
+    version: 1.0.0
+    path: templates/doc_data_schema.yaml
+    description: Спецификация JSON-файлов уровней (JSON Schema)
+  - id: doc_gui_guide
+    version: 1.0.0
+    path: templates/doc_gui_guide.yaml
+    description: Руководство игрока
+  - id: doc_code_comments
+    version: 1.0.0
+    path: templates/doc_code_comments.yaml
+    description: XML-комментарии к C#-скриптам
+  - id: doc_readme
+    version: 1.0.0
+    path: templates/doc_readme.yaml
+    description: README.md репозитория
+  - id: doc_faq
+    version: 1.0.0
+    path: templates/doc_faq.yaml
+    description: FAQ для игроков
+  - id: doc_changelog
+    version: 1.0.0
+    path: templates/doc_changelog.yaml
+    description: CHANGELOG.md по истории git

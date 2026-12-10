@@ -1,11 +1,12 @@
-# Параметры проекта ВКР: 3D-головоломка «Лазерный лабиринт» на Unity.
+# Параметры проекта ВКР: 3D-головоломка «Coherent» (JigsawGame) на Unity.
+# Сверено с кодом игры (D:/Unity_Projects/Jigsaw Game_2025), версия 1.7.1 alpha.
 # Один файл на все шаблоны: каждый шаблон берёт только свои параметры.
 
 GAME_NAME: Coherent
 PROJECT_NAME: JigsawGame
 PROJECT_PURPOSE: >
   Логическая 3D-игра-головоломка для ПК. На каждом уровне игрок
-  поворачивает зеркала и источники луча так, чтобы лазерный луч во все приёмники. 
+  поворачивает зеркала и источники луча так, чтобы лазерный луч попал во все приёмники.
   Луч распространяется прямолинейно и
   отражается по закону «угол падения равен углу отражения». Уровни
   усложняются за счёт новых объектов и препятствий.
@@ -21,18 +22,18 @@ FEATURES:
   - "прозрачные стены, которые блокируют луч, но позволяют игроку видеть, что происходит"
   - "подбор объекта с помощью мыши и клавиши E"
   - "подобранные объекты можно бросать на Q, чем дольше держится кнопка тем сильнее бросок"
-  - "подобранные объекты можно крутить на месте в руках, зажав ЛКМ"
+  - "подобранные объекты можно крутить на месте в руках, зажав ПКМ"
   - "подобранные объекты можно выбросить одним нажатием на Q"
   - "подобранные объекты можно отдалять/приближать колёсиком мыши"
-  - "загрузка уровней из ScriptableObject и Scenes"
-  - "диегитическое главном меню, выбор уровня, пауза, экран поражения, экран победы"
+  - "каждый уровень - отдельная сцена, уровни идут по порядку списка сцен сборки"
+  - "диегетическое главное меню в стиле терминала и экран Game Over со счётом"
   - "нужно экономить энергию"
-  - "за каждую единицу энергию начиляются дополнительные очки"
+  - "за каждую оставшуюся единицу энергии начисляются дополнительные очки"
   - "очки подсчитываются в конце уровня и при проигрыше"
   - "можно использовать объекты для нажатий на физические кнопки"
   - "на Shift можно ускорить перемещение за счёт энергии"
   - "при подборе предметов тратится дополнительная энергия"
-  - "сохранение прогресса в ScriptableObject"
+  - "слоты сохранений в меню (сохранение пока не реализовано)"
 SCOPE_OUT:
   - сетевая игра и таблица рекордов
   - преломление, дифракция и цвет луча в первой итерации
@@ -136,17 +137,16 @@ FIELDS:
 ENUMS:
   - "нет"
 SAMPLE: |
-  MonoBehaviour:
-    m_Script: {fileID: 11500000, guid: b4009e37cbe7472b9948898d031f35fe, type: 3}
-    m_Name: Interaction Settings
-    interactionDistance: 3
-    minDistanceModifier: 0.7
-    maxDistanceModifier: 1.5
-    maxCarryDistance: 6
-    holdDistance: 1
-    carryLayer: 12
-    maxThrowingHoldTime: 1
-    maxThrowPower: 200
+  {
+    "interactionDistance": 3,
+    "minDistanceModifier": 0.7,
+    "maxDistanceModifier": 1.5,
+    "maxCarryDistance": 6,
+    "holdDistance": 1,
+    "carryLayer": 12,
+    "maxThrowingHoldTime": 1,
+    "maxThrowPower": 200
+  }
 SCHEMA_DRAFT: "2020-12"
 
 # --- doc_gui_guide ---
@@ -348,19 +348,25 @@ QUESTIONS:
 MAX_QUESTIONS: 8
 
 # --- doc_changelog ---
-VERSION: 0.1.0
-RELEASE_DATE: "2026-12-10"
+# Выпуск 1.7.1 alpha (сборка D:/Unity_Builds/Jigsaw2025 от 2026-09-24).
+# В репозитории игры один коммит b753d5c, поэтому история восстановлена
+# по состоянию кода в формате Conventional Commits, без хешей.
+VERSION: 1.7.1
+RELEASE_DATE: "2026-09-24"
 GIT_LOG: |
-  9f1c2ab feat: save progress to save.json
-  8e7d3c1 feat: stars by par_moves on victory screen
-  7a6b5c4 fix: beam passed through mirror edge at 45 degrees
-  6c5d4e3 feat: undo last rotation with Ctrl+Z
-  5b4c3d2 refactor: recalc beam only after rotation
-  4a3b2c1 docs: update README
-  3f2e1d0 feat: beam splitter
-  2e1d0c9 feat: level selection screen
-  1d0c9b8 chore: bump URP to 17.0.3
-  0c9b8a7 feat: load levels from StreamingAssets JSON
-  fb8a796 feat: rotatable flat mirrors (Q/E, 15 deg)
-  ea79685 feat: laser emitter and beam tracing with Raycast
-  d968574 chore: init Unity 6 project
+  feat: energy with constant drain, sprint and carry costs
+  feat: game over screen with level and total score
+  feat: score bonus for remaining energy
+  feat: instant, gradual and interactive energy chargers
+  feat: carry, inspect and throw objects with charged throw and trajectory
+  feat: laser reflect and redirect through ILaserInteractable
+  feat: laser receivers open laser doors
+  feat: physics buttons and carry points
+  feat: diegetic monitors clicked by aim
+  feat: terminal-style main menu
+  refactor: interaction state machine (Idle, Carry, Inspect)
+  refactor: periodic logic through TickSystem
+  refactor: global systems created by SystemsBootstrap
+  docs: script dependencies map
+  chore: move project to Unity 6000.3.18f1
+  chore: store assets in Git LFS

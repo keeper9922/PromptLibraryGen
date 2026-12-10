@@ -1,0 +1,76 @@
+id: doc_info
+version: 1.0.0
+description: Генерация раздела «Об игре»
+author: Эльдаров А. А.
+tags: [overview, scope]
+model:
+  temperature: 0.3
+  max_tokens: 1500
+
+params:
+  - name: GAME_NAME
+    description: Название игры
+    type: string
+    required: true
+    example: Лазерный лабиринт
+    constraints: {min_length: 3, max_length: 120}
+  - name: PROJECT_PURPOSE
+    description: Назначение игры и её основная механика, 2–4 предложения
+    type: text
+    required: true
+    constraints: {min_length: 30}
+  - name: AUDIENCE
+    description: Целевая аудитория
+    type: list
+    required: true
+    constraints: {min_items: 1}
+  - name: FEATURES
+    description: Реализованные или запланированные в текущей итерации возможности
+    type: list
+    required: true
+    constraints: {min_items: 3}
+  - name: SCOPE_OUT
+    description: Что сознательно не входит в игру
+    type: list
+    required: false
+    default: []
+  - name: STACK
+    description: Технологии
+    type: string
+    required: true
+  - name: STATUS
+    description: Стадия готовности
+    type: enum
+    required: true
+    options: [проект, прототип, альфа, релиз]
+    default: прототип
+
+template:
+  role: user
+  content: |
+    Ты технический писатель игровой студии. Составь раздел «Об игре»
+    для технической документации 3D-игры «{GAME_NAME}».
+
+    Исходные данные (других фактов об игре нет):
+    Назначение: {PROJECT_PURPOSE}
+    Целевая аудитория:
+    {AUDIENCE}
+    Возможности:
+    {FEATURES}
+    Не входит в игру:
+    {SCOPE_OUT}
+    Технологии: {STACK}
+    Стадия: {STATUS}
+
+    Структура ответа строго такая, заголовки дословно:
+    ## Назначение
+    ## Целевая аудитория
+    ## Возможности
+    ## Границы проекта
+    ## Технологии и стадия
+
+    Ограничения:
+    - Используй только исходные данные. Не добавляй возможностей, цифр, платформ и технологий, которых нет в списке.
+    - Если для раздела нет данных, напиши в нём «[нет данных]».
+    - Русский язык, деловой стиль, без рекламных оборотов.
+    - Объём до 350 слов. Выведи только Markdown раздела, без вступления и пояснений.

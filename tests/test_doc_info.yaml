@@ -1,0 +1,11 @@
+template: doc_info
+template_version: 1.0.0
+cases:
+  - name: laser_maze
+    params_file: ../examples/example_laser_maze/params.yaml
+    output_file: ../examples/example_laser_maze/docs/about.md
+    expect:
+      headings: ["## Назначение", "## Целевая аудитория", "## Возможности", "## Границы проекта", "## Технологии и стадия"]
+      must_contain: ["Лазерный лабиринт", "Unity", "C#", "Universal Render Pipeline", "прототип", "JSON", "Q и E", "делитель", "приёмник"]
+      must_not_contain: ["Unreal", "Godot", "Android", "мультиплеер", "PostgreSQL", "уникальн", "захватывающ"]
+      max_words: 400

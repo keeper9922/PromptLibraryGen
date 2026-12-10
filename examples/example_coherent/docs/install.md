@@ -1,42 +1,50 @@
 ## Системные требования
 
-- Windows 10/11 x64, 8 ГБ ОЗУ, видеокарта с поддержкой DirectX 11
-- Unity Hub 3.x
-- Unity `6000.0.32f1` с модулем Windows Build Support (IL2CPP)
-- Git 2.40 или новее
-
-Целевая платформа сборки: Windows 10/11 x64.
+- Платформа: Windows 10/11 x64.
+- Windows 10/11 x64, 8 ГБ ОЗУ, видеокарта с поддержкой DirectX 11.
+- Unity Hub 3.x.
+- Unity `6000.3.18f1` (сборка под Windows на Mono входит в редактор, отдельный модуль IL2CPP не нужен).
+- Git 2.40 или новее и Git LFS 3.x (модели, текстуры и аудио хранятся в LFS).
+- Odin Inspector (платный ассет из Asset Store), в репозиторий не входит.
 
 ## Получение проекта
 
-1. Установите Unity Hub и через него Unity `6000.0.32f1` с модулем Windows Build Support (IL2CPP).
-2. Клонируйте репозиторий:
+Исходный код: `https://github.com/keeper9922/jigsawgame.git`
 
-   ```bash
-   git clone https://github.com/<owner>/laser-maze.git
+1. Установить Unity Hub и через него Unity `6000.3.18f1`.
+2. Установить Git LFS и один раз выполнить:
+   ```
+   git lfs install
+   ```
+3. Клонировать репозиторий:
+   ```
+   git clone https://github.com/keeper9922/jigsawgame.git
    ```
 
 ## Запуск в редакторе
 
-1. В Unity Hub нажмите **Add → Add project from disk** и выберите папку `laser-maze`.
-2. Откройте проект и дождитесь импорта ассетов и пакетов.
-3. Откройте сцену `Assets/Scenes/Boot.unity`.
-4. Нажмите **Play**.
+4. В Unity Hub нажать Add → Add project from disk и выбрать папку `jigsawgame`.
+5. Открыть проект и дождаться импорта ассетов и пакетов.
+6. Открыть сцену `Assets/_Project/Scenes/MainMenu.unity`.
+7. Нажать Play. Системный префаб `Resources/Systems.prefab` (TickSystem, ScoreManager, SpawnManager) создаётся автоматически до загрузки сцены.
+8. Импортировать Odin Inspector через Package Manager → My Assets (ставится в `Assets/Plugins/Sirenix`).
 
 ## Сборка
 
 Настройки сборки:
+- Build Profile - Windows (`Assets/_Project/Settings/Build Profiles/New Windows Profile.asset`), архитектура x86_64.
+- Scripting Backend - Mono.
+- Scenes In Build - MainMenu, IntroLevel, LevelAfter, DeathScene (Level1 в списке, но выключена).
+- Разрешение по умолчанию - 1024x768, Fullscreen Window.
+- Render Pipeline - URP, ассет `Assets/_Project/Settings/PC_RPAsset.asset`.
+- Active Input Handling - Both (Input System 1.19 и старый Input Manager).
 
-1. Build Profile - Windows, архитектура x86_64.
-2. Scripting Backend - IL2CPP.
-3. Scenes In Build - `Boot`, `MainMenu`, `Game`.
-4. Разрешение по умолчанию - 1920x1080, Fullscreen Window.
-
-Результат сборки: `Builds/Windows/LaserMaze.exe`.
+Результат сборки: `Builds/Windows/JigsawGame.exe`.
 
 ## Типичные проблемы
 
-| Проблема | Решение |
-|---|---|
-| Розовые материалы после открытия проекта | В **Project Settings → Graphics** не назначен URP Asset. Назначьте `Assets/Settings/URP-Default.asset`. |
-| Ошибки Input System при первом запуске | Согласитесь на перезапуск редактора с новым бэкендом ввода. |
+- **Объекты пропадают, материалы розовые.** Без Git LFS вместо моделей и текстур скачиваются текстовые указатели. Выполнить `git lfs install` и `git lfs pull`.
+- **Ошибка компиляции в `Laser.cs` (строка 57).** Скрипт ссылается на тип `LaserRetract`, которого нет в проекте. Добавить этот класс или убрать проверку.
+- **Лишние записи в Build Settings.** Остались выключенные записи на несуществующие сцены `Assets/Room1.unity` и `ParticlePack/Scenes/Main Scene`. Удалить их, чтобы не путали.
+- **Missing Script на объектах.** Odin Inspector исключён из репозитория (`.gitignore`). Установить Odin из Asset Store.
+- **«The type or namespace name 'Sirenix' could not be found».** Не установлен Odin Inspector; импортировать его из Asset Store.

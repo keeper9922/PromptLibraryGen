@@ -1,0 +1,74 @@
+id: doc_gui_guide
+version: 1.0.0
+description: Генерация руководства игрока
+author: Эльдаров А. А.
+tags: [user-guide, gui]
+model:
+  temperature: 0.4
+  max_tokens: 2500
+
+params:
+  - name: GAME_NAME
+    description: Название игры
+    type: string
+    required: true
+  - name: USER_ROLE
+    description: Для кого руководство
+    type: string
+    required: true
+  - name: SCREENS
+    description: Экраны в виде «экран — элементы»
+    type: list
+    required: true
+    constraints: {min_items: 2}
+  - name: CONTROLS
+    description: Управление в виде «клавиша — действие»
+    type: list
+    required: true
+    constraints: {min_items: 3}
+  - name: GAME_OBJECTS
+    description: Игровые объекты уровня в виде «объект — поведение»
+    type: list
+    required: true
+  - name: SCENARIOS
+    description: Пользовательские сценарии
+    type: list
+    required: true
+  - name: TONE
+    description: Обращение к игроку
+    type: enum
+    required: false
+    options: [на вы, на ты]
+    default: на вы
+
+template:
+  role: user
+  content: |
+    Ты автор пользовательской документации. Напиши руководство игрока
+    для 3D-головоломки «{GAME_NAME}». Читатель: {USER_ROLE}.
+    Обращайся к читателю {TONE}.
+
+    Исходные данные (других фактов нет):
+    Экраны:
+    {SCREENS}
+    Управление:
+    {CONTROLS}
+    Объекты уровня:
+    {GAME_OBJECTS}
+    Сценарии:
+    {SCENARIOS}
+
+    Структура ответа строго такая, заголовки дословно:
+    ## Начало игры
+    ## Экраны
+    ## Объекты уровня
+    ## Управление
+    ## Сценарии
+    ## Если что-то пошло не так
+
+    Требования:
+    - «Управление» оформи таблицей: Клавиша | Действие. Клавиши пиши в точности как в исходных данных.
+    - Каждый сценарий оформи подзаголовком ### и нумерованными шагами.
+    - Не добавляй экранов, кнопок, клавиш и объектов, которых нет в данных.
+    - Простой язык, без терминов движка (Raycast, LineRenderer, сцена и т. п.).
+    - Выведи только Markdown, без вступления.

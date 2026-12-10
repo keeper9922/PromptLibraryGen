@@ -1,0 +1,12 @@
+template: doc_architecture
+template_version: 1.0.0
+cases:
+  - name: laser_maze
+    params_file: ../examples/example_laser_maze/params.yaml
+    output_file: ../examples/example_laser_maze/docs/architecture.md
+    expect:
+      headings: ["## Общая схема", "## Модули", "## Поток данных", "## Ограничения и принятые решения"]
+      code_blocks: [mermaid]
+      must_contain: ["| Модуль | Назначение | Зависит от |", "BeamTracer", "IBeamInteractable", "Vector3.Reflect", "LevelLoader", "SaveService", "save.json", "32"]
+      must_not_contain: ["Zenject", "Addressables", "ScriptableObject", "сервер", "REST", "SQLite"]
+      max_words: 900

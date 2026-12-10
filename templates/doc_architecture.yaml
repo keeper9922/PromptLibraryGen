@@ -1,0 +1,73 @@
+id: doc_architecture
+version: 1.0.0
+description: Генерация описания архитектуры Unity-проекта
+author: Эльдаров А. А.
+tags: [architecture, dev]
+model:
+  temperature: 0.2
+  max_tokens: 2500
+
+params:
+  - name: GAME_NAME
+    description: Название игры
+    type: string
+    required: true
+  - name: UNITY_VERSION
+    description: Версия Unity
+    type: string
+    required: true
+  - name: SCENES
+    description: Сцены в виде «сцена — назначение»
+    type: list
+    required: true
+    constraints: {min_items: 2}
+  - name: MODULES
+    description: Скрипты в виде «модуль — назначение; зависит от ...»
+    type: list
+    required: true
+    constraints: {min_items: 4}
+  - name: DATA_SOURCE
+    description: Откуда игра берёт данные и куда сохраняет прогресс
+    type: text
+    required: true
+  - name: CONSTRAINTS
+    description: Архитектурные ограничения и принятые решения
+    type: list
+    required: false
+    default: []
+  - name: DIAGRAM
+    description: Нотация схемы
+    type: enum
+    required: false
+    options: [mermaid, none]
+    default: mermaid
+
+template:
+  role: user
+  content: |
+    Ты архитектор Unity-проекта. Опиши архитектуру 3D-игры «{GAME_NAME}»
+    для разработчика, который будет её сопровождать.
+
+    Исходные данные (других фактов нет):
+    Версия Unity: {UNITY_VERSION}
+    Сцены:
+    {SCENES}
+    Скрипты (модули):
+    {MODULES}
+    Данные: {DATA_SOURCE}
+    Ограничения и решения:
+    {CONSTRAINTS}
+    Схема: {DIAGRAM}
+
+    Структура ответа строго такая, заголовки дословно:
+    ## Общая схема
+    ## Модули
+    ## Поток данных
+    ## Ограничения и принятые решения
+
+    Требования:
+    - В «Общей схеме», если схема не none, дай диаграмму компонентов в блоке кода mermaid (flowchart), узлы только из списков сцен, скриптов и источников данных.
+    - «Модули» оформи таблицей: Модуль | Назначение | Зависит от. Зависимости бери только из исходных данных.
+    - В «Потоке данных» опиши по шагам путь от загрузки уровня до победы.
+    - Не добавляй модулей, пакетов, серверной части и хранилищ, которых нет в исходных данных. Где данных нет, пиши «[нет данных]».
+    - Выведи только Markdown, без вступления.

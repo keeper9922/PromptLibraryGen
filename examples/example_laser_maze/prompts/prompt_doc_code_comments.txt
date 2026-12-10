@@ -1,0 +1,50 @@
+Ты ведущий C#-разработчик Unity. Добавь документирующие
+XML-комментарии к скрипту BeamTracer.cs.
+Контекст: Статический класс трассировки лазерного луча. Его вызывает LaserEmitter после каждого поворота зеркала, а результат рисует BeamRenderer.
+
+Код:
+```csharp
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class BeamTracer
+{
+    public const int MaxBounces = 32;
+    public const float MaxDistance = 100f;
+
+    public static List<Vector3> Trace(Vector3 origin, Vector3 direction, LayerMask mask, List<IBeamInteractable> hits)
+    {
+        var points = new List<Vector3> { origin };
+        for (int i = 0; i < MaxBounces; i++)
+        {
+            if (!Physics.Raycast(origin, direction, out RaycastHit hit, MaxDistance, mask))
+            {
+                points.Add(origin + direction * MaxDistance);
+                break;
+            }
+            points.Add(hit.point);
+            var target = hit.collider.GetComponent<IBeamInteractable>();
+            if (target == null)
+                break;
+            hits.Add(target);
+            if (!target.TryReflect(direction, hit.normal, out Vector3 reflected))
+                break;
+            origin = hit.point + reflected * 0.001f;
+            direction = reflected;
+        }
+        return points;
+    }
+
+    public static Vector3 Reflect(Vector3 direction, Vector3 normal)
+    {
+        return Vector3.Reflect(direction, normal).normalized;
+    }
+}
+```
+
+Требования:
+- Комментарии /// <summary> для класса, каждого публичного и сериализуемого поля, свойства и метода.
+- Для параметров — <param name="...">, для возвращаемого значения — <returns>.
+- Язык комментариев: русский. Описывай, зачем элемент нужен, а не пересказывай код.
+- Код не меняй: ни имён, ни логики, ни форматирования. Только добавь комментарии.
+- Ответ — один блок кода csharp с полным файлом, без пояснений до и после.

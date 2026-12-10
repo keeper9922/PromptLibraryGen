@@ -1,0 +1,26 @@
+Составь CHANGELOG.md для «Лазерный лабиринт» в формате Keep a Changelog
+по истории git ниже. Выпуск 0.1.0 от 2026-12-10.
+
+git log --oneline:
+```
+9f1c2ab feat: save progress to save.json
+8e7d3c1 feat: stars by par_moves on victory screen
+7a6b5c4 fix: beam passed through mirror edge at 45 degrees
+6c5d4e3 feat: undo last rotation with Ctrl+Z
+5b4c3d2 refactor: recalc beam only after rotation
+4a3b2c1 docs: update README
+3f2e1d0 feat: beam splitter
+2e1d0c9 feat: level selection screen
+1d0c9b8 chore: bump URP to 17.0.3
+0c9b8a7 feat: load levels from StreamingAssets JSON
+fb8a796 feat: rotatable flat mirrors (Q/E, 15 deg)
+ea79685 feat: laser emitter and beam tracing with Raycast
+d968574 chore: init Unity 6 project
+```
+
+Требования:
+- Заголовок «# Журнал изменений», затем «## [0.1.0] - 2026-12-10».
+- Группы только из набора: ### Добавлено (feat), ### Изменено (refactor, perf), ### Исправлено (fix), ### Удалено. Пустые группы не выводи.
+- Коммиты chore, docs, test, ci и merge в журнал не включай.
+- Каждый пункт — одно изменение по-русски, понятное игроку или разработчику, без хешей коммитов.
+- Не добавляй изменений, которых нет в истории. Выведи только Markdown файла.

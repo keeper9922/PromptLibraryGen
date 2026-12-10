@@ -1,0 +1,74 @@
+id: doc_readme
+version: 1.0.0
+description: Генерация README.md репозитория
+author: Эльдаров А. А.
+tags: [readme]
+model:
+  temperature: 0.3
+  max_tokens: 1800
+
+params:
+  - name: PROJECT_NAME
+    description: Название проекта
+    type: string
+    required: true
+  - name: ONE_LINER
+    description: Описание проекта одним предложением
+    type: string
+    required: true
+    constraints: {max_length: 250}
+  - name: REQUIREMENTS
+    description: Что нужно для запуска
+    type: list
+    required: true
+  - name: QUICKSTART
+    description: Шаги быстрого старта
+    type: list
+    required: true
+    constraints: {min_items: 2}
+  - name: STRUCTURE
+    description: Структура репозитория в виде «папка — содержимое»
+    type: list
+    required: true
+  - name: DOCS_LINKS
+    description: Ссылки на документацию в виде «файл — тема»
+    type: list
+    required: false
+    default: []
+  - name: LICENSE
+    description: Лицензия
+    type: string
+    required: false
+    default: не указана
+
+template:
+  role: user
+  content: |
+    Составь README.md для репозитория Unity-игры «{PROJECT_NAME}».
+
+    Исходные данные (других фактов нет):
+    Описание: {ONE_LINER}
+    Требования:
+    {REQUIREMENTS}
+    Быстрый старт:
+    {QUICKSTART}
+    Структура:
+    {STRUCTURE}
+    Документация:
+    {DOCS_LINKS}
+    Лицензия: {LICENSE}
+
+    Структура ответа строго такая, заголовки дословно:
+    # {PROJECT_NAME}
+    ## Требования
+    ## Быстрый старт
+    ## Структура репозитория
+    ## Документация
+    ## Лицензия
+
+    Требования:
+    - Под заголовком первого уровня — описание одним абзацем.
+    - Быстрый старт — нумерованный список, команды в блоках кода.
+    - Структуру дай деревом в блоке кода text.
+    - Документацию оформи списком относительных Markdown-ссылок.
+    - Без бейджей, эмодзи и разделов, которых нет в структуре. Выведи только Markdown файла.

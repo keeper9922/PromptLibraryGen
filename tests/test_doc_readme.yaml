@@ -1,0 +1,12 @@
+template: doc_readme
+template_version: 1.0.0
+cases:
+  - name: laser_maze
+    params_file: ../examples/example_laser_maze/params.yaml
+    output_file: ../examples/example_laser_maze/docs/README.md
+    expect:
+      headings: ["# Лазерный лабиринт", "## Требования", "## Быстрый старт", "## Структура репозитория", "## Документация", "## Лицензия"]
+      code_blocks: [text]
+      must_contain: ["git clone", "6000.0.32f1", "StreamingAssets", "(docs/architecture.md)", "MIT"]
+      must_not_contain: ["shields.io", "![", "Contributing", "npm", "Docker"]
+      max_words: 500

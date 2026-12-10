@@ -1,0 +1,66 @@
+id: doc_data_schema
+version: 1.0.0
+description: Генерация спецификации JSON-файла данных (JSON Schema)
+author: Эльдаров А. А.
+tags: [data, json-schema]
+model:
+  temperature: 0.1
+  max_tokens: 2500
+
+params:
+  - name: ENTITY_NAME
+    description: Сущность, которую описывает файл
+    type: string
+    required: true
+  - name: FILE_PATH
+    description: Путь к файлу в проекте
+    type: string
+    required: true
+  - name: FIELDS
+    description: Поля в виде «путь: тип — смысл»
+    type: list
+    required: true
+    constraints: {min_items: 3}
+  - name: ENUMS
+    description: Допустимые значения перечислений
+    type: list
+    required: false
+    default: []
+  - name: SAMPLE
+    description: Пример файла
+    type: text
+    required: true
+  - name: SCHEMA_DRAFT
+    description: Версия JSON Schema
+    type: enum
+    required: false
+    options: ["2020-12", "07"]
+    default: "2020-12"
+
+template:
+  role: user
+  content: |
+    Ты разработчик инструментов для геймдизайнеров. Опиши формат файла
+    данных «{ENTITY_NAME}» ({FILE_PATH}) для дизайнера уровней.
+
+    Поля (других полей нет):
+    {FIELDS}
+    Перечисления:
+    {ENUMS}
+    Пример файла:
+    ```json
+    {SAMPLE}
+    ```
+
+    Структура ответа строго такая, заголовки дословно:
+    ## Назначение файла
+    ## Поля
+    ## JSON Schema
+    ## Пример
+
+    Требования:
+    - «Поля» оформи таблицей: Поле | Тип | Обязательное | Описание.
+    - В «JSON Schema» дай схему draft {SCHEMA_DRAFT} в блоке кода json: все поля из списка, enum для перечислений, additionalProperties: false.
+    - В «Примере» повтори пример без изменений; он должен проходить твою схему.
+    - Не придумывай полей, которых нет в списке.
+    - Выведи только Markdown, без вступления.

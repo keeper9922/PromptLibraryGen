@@ -14,11 +14,11 @@ templates:
   - id: doc_info
     version: 1.0.0
     path: templates/doc_info.yaml
-    description: Раздел «Об игре»
+    description: Раздел "Об игре"
   - id: doc_install
     version: 1.0.0
     path: templates/doc_install.yaml
-    description: Раздел «Установка и запуск» Unity-проекта
+    description: Раздел "Установка и запуск" Unity-проекта
   - id: doc_architecture
     version: 1.0.0
     path: templates/doc_architecture.yaml

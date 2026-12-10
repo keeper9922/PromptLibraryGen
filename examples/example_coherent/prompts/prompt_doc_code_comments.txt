@@ -1,6 +1,6 @@
 Ты ведущий C#-разработчик Unity. Добавь документирующие
 XML-комментарии к скрипту Laser.cs.
-Контекст: Компонент лазерного излучателя (пространство имён JigsawGame.Gameplay.Lasers). Каждый кадр в LateUpdate строит путь луча через Physics.Raycast. Если луч попал в объект с ILaserInteractable (LaserReflect, LaserRedirect), тот меняет позицию и направление луча и решает, продолжать ли его. Путь рисуется LineRenderer, а в конец луча ставится объект endPoint; по нему LaserReceiver узнаёт о попадании (триггер с тегом LaserEndPoint). Закомментированный блок с тегами Reflect и Retract — старая реализация, оставленная до перехода на интерфейс.
+Контекст: Компонент лазерного излучателя (пространство имён JigsawGame.Gameplay.Lasers). Каждый кадр в LateUpdate строит путь луча через Physics.Raycast. Если луч попал в объект с ILaserInteractable (LaserReflect, LaserRedirect), тот меняет позицию и направление луча и решает, продолжать ли его. Путь рисуется LineRenderer, а в конец луча ставится объект endPoint; по нему LaserReceiver узнаёт о попадании (триггер с тегом LaserEndPoint). Закомментированный блок с тегами Reflect и Retract - старая реализация, оставленная до перехода на интерфейс.
 
 Код:
 ```csharp

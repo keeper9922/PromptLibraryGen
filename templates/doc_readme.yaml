@@ -27,11 +27,11 @@ params:
     required: true
     constraints: {min_items: 2}
   - name: STRUCTURE
-    description: Структура репозитория в виде «папка - содержимое»
+    description: Структура репозитория в виде "папка - содержимое"
     type: list
     required: true
   - name: DOCS_LINKS
-    description: Ссылки на документацию в виде «файл - тема»
+    description: Ссылки на документацию в виде "файл - тема"
     type: list
     required: false
     default: []
@@ -44,7 +44,7 @@ params:
 template:
   role: user
   content: |
-    Составь README.md для репозитория Unity-игры «{PROJECT_NAME}».
+    Составь README.md для репозитория Unity-игры "{PROJECT_NAME}".
 
     Исходные данные (других фактов нет):
     Описание: {ONE_LINER}

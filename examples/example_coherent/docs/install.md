@@ -47,4 +47,4 @@
 - **Ошибка компиляции в `Laser.cs` (строка 57).** Скрипт ссылается на тип `LaserRetract`, которого нет в проекте. Добавить этот класс или убрать проверку.
 - **Лишние записи в Build Settings.** Остались выключенные записи на несуществующие сцены `Assets/Room1.unity` и `ParticlePack/Scenes/Main Scene`. Удалить их, чтобы не путали.
 - **Missing Script на объектах.** Odin Inspector исключён из репозитория (`.gitignore`). Установить Odin из Asset Store.
-- **«The type or namespace name 'Sirenix' could not be found».** Не установлен Odin Inspector; импортировать его из Asset Store.
+- **"The type or namespace name 'Sirenix' could not be found".** Не установлен Odin Inspector; импортировать его из Asset Store.

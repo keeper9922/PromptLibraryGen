@@ -6,6 +6,6 @@ cases:
     output_file: ../examples/example_coherent/docs/guide.md
     expect:
       headings: ["## Начало игры", "## Экраны", "## Объекты уровня", "## Управление", "## Сценарии", "## Если что-то пошло не так"]
-      must_contain: ["| Клавиша | Действие |", "W, A, S, D", "E или ЛКМ", "ПКМ", "Shift", "«start new»", "«Try again»", "приёмник", "###"]
+      must_contain: ["| Клавиша | Действие |", "W, A, S, D", "E или ЛКМ", "ПКМ", "Shift", "\"start new\"", "\"Try again\"", "приёмник", "###"]
       must_not_contain: ["Raycast", "LineRenderer", "Ctrl+Z", "геймпад", "IntroLevel", " ты "]
       max_words: 1100

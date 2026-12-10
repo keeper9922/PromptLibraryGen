@@ -15,7 +15,7 @@
 | maxThrowingHoldTime | number | да | Сколько секунд держать Q, чтобы набрать полную силу броска; не меньше 0, по умолчанию 1 |
 | maxThrowPower | number | да | Сила броска при полном заряде (импульс); не меньше 0, по умолчанию 200 |
 
-Перечислений нет. Условие «maxDistanceModifier не меньше minDistanceModifier» сравнивает два поля и в JSON Schema не выражается: его проверяет сам дизайнер.
+Перечислений нет. Условие "maxDistanceModifier не меньше minDistanceModifier" сравнивает два поля и в JSON Schema не выражается: его проверяет сам дизайнер.
 
 ## JSON Schema
 

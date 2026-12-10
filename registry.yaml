@@ -1,6 +1,6 @@
 library:
   name: laser-maze-docs-prompts
-  version: 1.0.0
+  version: 1.1.0
   author: Эльдаров А. А.
   description: >
     Библиотека параметризованных шаблонов промптов для генерации
@@ -26,7 +26,7 @@ templates:
   - id: doc_data_schema
     version: 1.0.0
     path: templates/doc_data_schema.yaml
-    description: Спецификация JSON-файлов уровней (JSON Schema)
+    description: Спецификация файла данных (JSON Schema)
   - id: doc_gui_guide
     version: 1.0.0
     path: templates/doc_gui_guide.yaml

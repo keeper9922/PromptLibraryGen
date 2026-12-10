@@ -1,7 +1,8 @@
-# Библиотека шаблонов промптов для документации игры «Лазерный лабиринт»
+# Библиотека шаблонов промптов для документации Unity-игры
 
 Параметризованные шаблоны промптов для генерации технической документации
 десктопной 3D-игры-головоломки на Unity (отражение и направление лазерного луча).
+Пример заполнен для игры «Coherent» (репозиторий JigsawGame), версия 1.7.1 alpha.
 
 - **Тип программы:** десктопное приложение (игра для Windows), Unity 6, C#.
 - **Аудитория документации:** разработчики, сопровождающие проект, и игроки.
@@ -19,7 +20,7 @@ PromptLibraryGen/
 ├── templates/              # шаблоны doc_*.yaml
 ├── tests/                  # тестовые сценарии test_doc_*.yaml и RESULTS.md
 └── examples/
-    └── example_laser_maze/
+    └── example_coherent/
         ├── params.yaml     # параметры проекта
         ├── prompts/        # собранные промпты
         └── docs/           # документация, полученная по промптам
@@ -32,12 +33,64 @@ PromptLibraryGen/
 | doc_info | раздел «Об игре» | docs/about.md |
 | doc_install | установка и запуск Unity-проекта | docs/install.md |
 | doc_architecture | архитектура, mermaid-схема, таблица модулей | docs/architecture.md |
-| doc_data_schema | формат JSON-файла уровня и JSON Schema | docs/level_format.md |
+| doc_data_schema | формат файла данных и JSON Schema | docs/data_schema.md |
 | doc_gui_guide | руководство игрока | docs/guide.md |
-| doc_code_comments | XML-комментарии к C#-скрипту | docs/BeamTracer.md |
+| doc_code_comments | XML-комментарии к C#-скрипту | docs/Laser.md |
 | doc_readme | README.md репозитория игры | docs/README.md |
 | doc_faq | FAQ для игроков | docs/faq.md |
 | doc_changelog | CHANGELOG.md по `git log --oneline` | docs/CHANGELOG.md |
+
+## Принцип работы
+
+Библиотека отделяет **что спросить** (шаблон) от **данных о проекте**
+(параметры). Шаблон один на тип документа и не знает ничего о конкретной
+игре, а все факты о ней лежат в одном файле `params.yaml`. Поэтому чтобы
+получить документацию для другой игры, достаточно заполнить новый
+`params.yaml`, шаблоны не меняются.
+
+```mermaid
+flowchart LR
+    R[registry.yaml] --> L[load_template]
+    T[templates/doc_*.yaml] --> L
+    P[params.yaml] --> V[validate]
+    L --> V --> S[подстановка в {PLACEHOLDER}] --> PR[prompts/*.txt]
+    PR --> M[языковая модель] --> D[docs/*.md]
+    D --> C[check_output] --> RES[tests/RESULTS.md]
+    TS[tests/test_*.yaml] --> C
+```
+
+1. **Реестр.** `registry.yaml` перечисляет шаблоны: id, версия и путь к
+   файлу. `load_template` находит шаблон по id и сверяет версию в реестре с
+   версией в файле: если они разошлись, сборка останавливается.
+2. **Шаблон.** В `params` описано, какие данные нужны и какими они должны
+   быть, в `template.content` - текст промпта с плейсхолдерами
+   `{VARIABLE_NAME}`. В тексте задана роль модели, исходные данные с
+   пометкой «других фактов нет», точная структура ответа (заголовки
+   дословно) и ограничения против выдумок.
+3. **Параметры.** `params.yaml` - один файл на все шаблоны; каждый шаблон
+   берёт из него только свои поля. Общие поля (`GAME_NAME`, `REQUIREMENTS`)
+   заполняются один раз и попадают в несколько документов.
+4. **Проверка.** Перед подстановкой `validate` проверяет каждое значение
+   по описанию из шаблона: тип, обязательность, `options`, regex `format`
+   (например, SemVer у `VERSION` и дата у `RELEASE_DATE`) и `constraints`.
+   Если обязательного значения нет, берётся `default`, а без него сборка
+   падает с понятной ошибкой. Ошибка в данных ловится до обращения к модели.
+5. **Подстановка.** Списки превращаются в маркированные строки `- ...`,
+   пустой список - в `[нет данных]`. Если в тексте остался плейсхолдер без
+   описания в `params`, сборка тоже останавливается. Результат - готовый
+   промпт в `prompts/prompt_<id>.txt`.
+6. **Генерация.** Промпт отправляется в любую модель: вручную через
+   веб-интерфейс или через API (ЛР3, проект PromptApi подключает эту
+   библиотеку как подмодуль). Рекомендуемые `temperature` и `max_tokens`
+   берутся из блока `model` шаблона. Ответ сохраняется в `docs/`.
+7. **Тест.** Сценарий `tests/test_<id>.yaml` связывает шаблон, параметры и
+   ответ и задаёт ожидания. `check_output` считает соответствие формату,
+   полноту, «галлюцинации» и объём, а `promptlib.py test` сводит всё в
+   [tests/RESULTS.md](tests/RESULTS.md).
+
+Чтобы перенести библиотеку на свою игру, нужно заменить `params.yaml`,
+обновить факты в `must_contain` / `must_not_contain` тестов, пересобрать
+промпты (`render-all`), получить новые ответы и запустить `test`.
 
 ## Формат шаблона
 
@@ -61,8 +114,8 @@ pip install -r requirements.txt
 
 python promptlib.py list                       # список шаблонов
 python promptlib.py show doc_info              # параметры шаблона
-python promptlib.py render doc_info examples/example_laser_maze/params.yaml -o prompt.txt
-python promptlib.py render-all examples/example_laser_maze/params.yaml examples/example_laser_maze/prompts
+python promptlib.py render doc_info examples/example_coherent/params.yaml -o prompt.txt
+python promptlib.py render-all examples/example_coherent/params.yaml examples/example_coherent/prompts
 python promptlib.py test --report tests/RESULTS.md
 ```
 
@@ -88,7 +141,7 @@ python promptlib.py test --report tests/RESULTS.md
 таблица показывает, сохранились ли структура и полнота. Содержимое
 сверяется без учёта регистра.
 
-Документация в `examples/example_laser_maze/docs` получена по промптам из
+Документация в `examples/example_coherent/docs` получена по промптам из
 `prompts/` моделью Claude (Opus 5.5).
 
 ## Версионирование

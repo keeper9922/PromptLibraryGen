@@ -1,0 +1,47 @@
+id: doc_changelog
+version: 1.0.0
+description: Генерация CHANGELOG.md по истории git
+author: Эльдаров А. А.
+tags: [changelog, git]
+model:
+  temperature: 0.1
+  max_tokens: 2000
+
+params:
+  - name: PROJECT_NAME
+    description: Название проекта
+    type: string
+    required: true
+  - name: VERSION
+    description: Номер выпуска по SemVer
+    type: string
+    required: true
+    format: '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$'
+    example: 0.1.0
+  - name: RELEASE_DATE
+    description: Дата выпуска
+    type: string
+    required: true
+    format: '^\d{4}-\d{2}-\d{2}$'
+  - name: GIT_LOG
+    description: Вывод git log --oneline за выпуск (Conventional Commits)
+    type: text
+    required: true
+
+template:
+  role: user
+  content: |
+    Составь CHANGELOG.md для «{PROJECT_NAME}» в формате Keep a Changelog
+    по истории git ниже. Выпуск {VERSION} от {RELEASE_DATE}.
+
+    git log --oneline:
+    ```
+    {GIT_LOG}
+    ```
+
+    Требования:
+    - Заголовок «# Журнал изменений», затем «## [{VERSION}] - {RELEASE_DATE}».
+    - Группы только из набора: ### Добавлено (feat), ### Изменено (refactor, perf), ### Исправлено (fix), ### Удалено. Пустые группы не выводи.
+    - Коммиты chore, docs, test, ci и merge в журнал не включай.
+    - Каждый пункт — одно изменение по-русски, понятное игроку или разработчику, без хешей коммитов.
+    - Не добавляй изменений, которых нет в истории. Выведи только Markdown файла.

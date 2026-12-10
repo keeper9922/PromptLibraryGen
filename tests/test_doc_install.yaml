@@ -1,0 +1,11 @@
+template: doc_install
+template_version: 1.0.0
+cases:
+  - name: laser_maze
+    params_file: ../examples/example_laser_maze/params.yaml
+    output_file: ../examples/example_laser_maze/docs/install.md
+    expect:
+      headings: ["## Системные требования", "## Получение проекта", "## Запуск в редакторе", "## Сборка", "## Типичные проблемы"]
+      must_contain: ["6000.0.32f1", "git clone", "Boot.unity", "IL2CPP", "Builds/Windows/LaserMaze.exe", "URP-Default.asset", "Add project from disk"]
+      must_not_contain: ["macOS", "Linux", "Android", "npm", "pip install", "2022.3"]
+      max_words: 600

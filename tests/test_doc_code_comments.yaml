@@ -1,0 +1,11 @@
+template: doc_code_comments
+template_version: 1.0.0
+cases:
+  - name: beam_tracer
+    params_file: ../examples/example_laser_maze/params.yaml
+    output_file: ../examples/example_laser_maze/docs/BeamTracer.md
+    expect:
+      code_blocks: [csharp]
+      must_contain: ["/// <summary>", "<param name=\"origin\">", "<param name=\"hits\">", "<returns>", "public const int MaxBounces = 32;", "Vector3.Reflect(direction, normal).normalized", "origin = hit.point + reflected * 0.001f;"]
+      must_not_contain: ["TODO", "MaxBounces = 64", "[SerializeField]"]
+      max_words: 900

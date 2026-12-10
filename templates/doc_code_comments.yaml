@@ -1,0 +1,49 @@
+id: doc_code_comments
+version: 1.0.0
+description: Генерация XML-комментариев к C#-скрипту Unity
+author: Эльдаров А. А.
+tags: [code, docstrings, csharp]
+model:
+  temperature: 0.1
+  max_tokens: 3000
+
+params:
+  - name: FILE_NAME
+    description: Имя файла скрипта
+    type: string
+    required: true
+    format: '^[A-Za-z_][A-Za-z0-9_]*\.cs$'
+  - name: CONTEXT
+    description: Роль скрипта в проекте, 1–3 предложения
+    type: text
+    required: true
+  - name: CODE
+    description: Исходный код без комментариев
+    type: text
+    required: true
+    constraints: {min_length: 50}
+  - name: COMMENT_LANG
+    description: Язык комментариев
+    type: enum
+    required: false
+    options: [русский, английский]
+    default: русский
+
+template:
+  role: user
+  content: |
+    Ты ведущий C#-разработчик Unity. Добавь документирующие
+    XML-комментарии к скрипту {FILE_NAME}.
+    Контекст: {CONTEXT}
+
+    Код:
+    ```csharp
+    {CODE}
+    ```
+
+    Требования:
+    - Комментарии /// <summary> для класса, каждого публичного и сериализуемого поля, свойства и метода.
+    - Для параметров — <param name="...">, для возвращаемого значения — <returns>.
+    - Язык комментариев: {COMMENT_LANG}. Описывай, зачем элемент нужен, а не пересказывай код.
+    - Код не меняй: ни имён, ни логики, ни форматирования. Только добавь комментарии.
+    - Ответ — один блок кода csharp с полным файлом, без пояснений до и после.

@@ -1,0 +1,262 @@
+# Параметры проекта ВКР: 3D-головоломка «Лазерный лабиринт» на Unity.
+# Один файл на все шаблоны: каждый шаблон берёт только свои параметры.
+
+GAME_NAME: Лазерный лабиринт
+PROJECT_NAME: Лазерный лабиринт
+PROJECT_PURPOSE: >
+  Логическая 3D-игра-головоломка для ПК. На каждом уровне игрок
+  поворачивает зеркала и делители луча так, чтобы лазерный луч от
+  излучателя попал во все приёмники. Луч распространяется прямолинейно и
+  отражается по закону «угол падения равен углу отражения». Уровни
+  усложняются за счёт новых объектов и препятствий.
+AUDIENCE:
+  - школьники старших классов и студенты, изучающие геометрическую оптику
+  - любители логических головоломок
+  - разработчики, сопровождающие проект
+FEATURES:
+  - "лазерный излучатель с заданным направлением луча"
+  - "поворотные плоские зеркала, отражающие луч по закону отражения"
+  - "делитель луча, который пропускает луч и одновременно отражает его копию"
+  - "приёмники: уровень пройден, когда освещены все приёмники"
+  - "непрозрачные стены, которые блокируют луч"
+  - "выбор зеркала мышью и поворот клавишами Q и E на 15 градусов"
+  - "свободная камера вокруг уровня: вращение правой кнопкой мыши, приближение колесом"
+  - "отмена последнего поворота сочетанием Ctrl+Z"
+  - "загрузка уровней из JSON-файлов"
+  - "главное меню, выбор уровня, пауза, экран победы"
+  - "сохранение прогресса в JSON-файл"
+SCOPE_OUT:
+  - сетевая игра и таблица рекордов
+  - преломление, дифракция и цвет луча в первой итерации
+  - редактор уровней внутри игры
+  - мобильные платформы и консоли
+  - серверная часть и база данных
+STACK: Unity 6000.0 LTS, C#, Universal Render Pipeline, Input System
+STATUS: прототип
+
+# --- doc_install ---
+REPO_URL: https://github.com/<owner>/laser-maze.git
+UNITY_VERSION: 6000.0.32f1
+TARGET_PLATFORMS: Windows 10/11 x64
+REQUIREMENTS:
+  - "Windows 10/11 x64, 8 ГБ ОЗУ, видеокарта с поддержкой DirectX 11"
+  - "Unity Hub 3.x"
+  - "Unity 6000.0.32f1 с модулем Windows Build Support (IL2CPP)"
+  - "Git 2.40 или новее"
+SETUP_STEPS:
+  - "Установить Unity Hub и через него Unity 6000.0.32f1 с модулем Windows Build Support (IL2CPP)"
+  - "Клонировать репозиторий: git clone https://github.com/<owner>/laser-maze.git"
+  - "В Unity Hub нажать Add → Add project from disk и выбрать папку laser-maze"
+  - "Открыть проект и дождаться импорта ассетов и пакетов"
+  - "Открыть сцену Assets/Scenes/Boot.unity"
+  - "Нажать Play"
+BUILD_SETTINGS:
+  - "Build Profile — Windows, архитектура x86_64"
+  - "Scripting Backend — IL2CPP"
+  - "Scenes In Build — Boot, MainMenu, Game"
+  - "Разрешение по умолчанию — 1920x1080, Fullscreen Window"
+BUILD_PATH: Builds/Windows/LaserMaze.exe
+KNOWN_ISSUES:
+  - "Розовые материалы после открытия — в Project Settings → Graphics не назначен URP Asset; назначить Assets/Settings/URP-Default.asset"
+  - "Ошибки Input System при первом запуске — согласиться на перезапуск редактора с новым бэкендом ввода"
+
+# --- doc_architecture ---
+SCENES:
+  - "Boot — загрузка настроек и сохранения, переход в меню"
+  - "MainMenu — главное меню и выбор уровня"
+  - "Game — общая сцена, в которой строится любой уровень из JSON"
+MODULES:
+  - "GameBootstrap — инициализация сервисов при старте; зависит от SaveService"
+  - "LevelLoader — читает JSON уровня и создаёт объекты из префабов; зависит от LevelData"
+  - "LevelData — сериализуемая модель уровня; без зависимостей"
+  - "LaserEmitter — испускает луч и строит его путь; зависит от BeamTracer"
+  - "BeamTracer — трассировка луча через Physics.Raycast и Vector3.Reflect с ограничением числа отражений; зависит от IBeamInteractable"
+  - "IBeamInteractable — интерфейс объектов, реагирующих на луч"
+  - "Mirror — плоское зеркало, реализует IBeamInteractable"
+  - "BeamSplitter — делитель луча, реализует IBeamInteractable"
+  - "Receiver — приёмник, сообщает об освещении; реализует IBeamInteractable"
+  - "BeamRenderer — отрисовка пути луча через LineRenderer; зависит от LaserEmitter"
+  - "MirrorSelector — выбор зеркала мышью и поворот клавишами; зависит от Mirror, UndoStack"
+  - "UndoStack — история поворотов для Ctrl+Z"
+  - "LevelGoal — проверяет, что освещены все приёмники; зависит от Receiver"
+  - "SaveService — чтение и запись save.json"
+  - "UIManager — меню, пауза, экран победы; зависит от LevelGoal, SaveService"
+DATA_SOURCE: >
+  Уровни — JSON-файлы в Assets/StreamingAssets/Levels/. Прогресс игрока
+  хранится в save.json в Application.persistentDataPath. Сервера и базы
+  данных нет.
+CONSTRAINTS:
+  - "одна сцена Game для всех уровней, уровень строится из JSON во время выполнения"
+  - "луч пересчитывается только после поворота зеркала, а не каждый кадр"
+  - "не более 32 отражений на один луч, чтобы исключить зацикливание"
+  - "все объекты, реагирующие на луч, реализуют IBeamInteractable"
+  - "зеркала поворачиваются только вокруг вертикальной оси с шагом 15 градусов"
+DIAGRAM: mermaid
+
+# --- doc_data_schema ---
+ENTITY_NAME: Уровень
+FILE_PATH: Assets/StreamingAssets/Levels/level_XX.json
+FIELDS:
+  - "id: string — уникальный идентификатор, формат level_NN"
+  - "title: string — название уровня"
+  - "order: integer — порядковый номер, от 1"
+  - "grid: object — размер поля в клетках: width, height (integer, 3–20)"
+  - "emitter: object — излучатель: x, z (integer), direction (enum)"
+  - "objects: array — объекты: type (enum), x, z (integer), angle (integer, кратно 15, 0–345), locked (boolean)"
+  - "par_moves: integer — эталонное число поворотов для трёх звёзд"
+ENUMS:
+  - "direction: north, east, south, west"
+  - "type: mirror, splitter, receiver, wall"
+SAMPLE: |
+  {
+    "id": "level_03",
+    "title": "Двойной поворот",
+    "order": 3,
+    "grid": {"width": 7, "height": 7},
+    "emitter": {"x": 0, "z": 3, "direction": "east"},
+    "objects": [
+      {"type": "mirror", "x": 3, "z": 3, "angle": 45, "locked": false},
+      {"type": "mirror", "x": 3, "z": 6, "angle": 0, "locked": false},
+      {"type": "wall", "x": 5, "z": 3, "angle": 0, "locked": true},
+      {"type": "receiver", "x": 6, "z": 6, "angle": 270, "locked": true}
+    ],
+    "par_moves": 4
+  }
+SCHEMA_DRAFT: "2020-12"
+
+# --- doc_gui_guide ---
+USER_ROLE: игрок, который впервые запустил игру
+SCREENS:
+  - "Главное меню — кнопки «Играть», «Выбор уровня», «Настройки», «Выход»"
+  - "Выбор уровня — сетка уровней с номерами и звёздами; закрытые уровни отмечены замком"
+  - "Игровой экран — уровень, счётчик поворотов, кнопки «Пауза» и «Заново»"
+  - "Пауза — кнопки «Продолжить», «Заново», «В меню»"
+  - "Победа — надпись «Уровень пройден», звёзды, кнопки «Дальше» и «В меню»"
+CONTROLS:
+  - "ЛКМ по зеркалу — выбрать зеркало"
+  - "Q — повернуть выбранное зеркало на 15° против часовой стрелки"
+  - "E — повернуть выбранное зеркало на 15° по часовой стрелке"
+  - "Ctrl+Z — отменить последний поворот"
+  - "ПКМ + движение мыши — вращать камеру вокруг уровня"
+  - "Колесо мыши — приблизить или отдалить камеру"
+  - "R — перезапустить уровень"
+  - "Esc — пауза"
+GAME_OBJECTS:
+  - "Излучатель — испускает красный лазерный луч в одном направлении"
+  - "Зеркало — отражает луч; поворачивается, если на нём нет замка"
+  - "Делитель луча — пропускает луч дальше и одновременно отражает его копию"
+  - "Стена — останавливает луч"
+  - "Приёмник — загорается зелёным, когда в него попадает луч"
+SCENARIOS:
+  - "пройти первый уровень"
+  - "повернуть зеркало так, чтобы луч попал в приёмник"
+  - "отменить неудачный поворот"
+  - "перезапустить уровень"
+  - "получить три звезды"
+TONE: на вы
+
+# --- doc_code_comments ---
+FILE_NAME: BeamTracer.cs
+CONTEXT: >
+  Статический класс трассировки лазерного луча. Его вызывает LaserEmitter
+  после каждого поворота зеркала, а результат рисует BeamRenderer.
+CODE: |
+  using System.Collections.Generic;
+  using UnityEngine;
+
+  public static class BeamTracer
+  {
+      public const int MaxBounces = 32;
+      public const float MaxDistance = 100f;
+
+      public static List<Vector3> Trace(Vector3 origin, Vector3 direction, LayerMask mask, List<IBeamInteractable> hits)
+      {
+          var points = new List<Vector3> { origin };
+          for (int i = 0; i < MaxBounces; i++)
+          {
+              if (!Physics.Raycast(origin, direction, out RaycastHit hit, MaxDistance, mask))
+              {
+                  points.Add(origin + direction * MaxDistance);
+                  break;
+              }
+              points.Add(hit.point);
+              var target = hit.collider.GetComponent<IBeamInteractable>();
+              if (target == null)
+                  break;
+              hits.Add(target);
+              if (!target.TryReflect(direction, hit.normal, out Vector3 reflected))
+                  break;
+              origin = hit.point + reflected * 0.001f;
+              direction = reflected;
+          }
+          return points;
+      }
+
+      public static Vector3 Reflect(Vector3 direction, Vector3 normal)
+      {
+          return Vector3.Reflect(direction, normal).normalized;
+      }
+  }
+COMMENT_LANG: русский
+
+# --- doc_readme ---
+ONE_LINER: Логическая 3D-игра-головоломка на Unity, в которой игрок поворачивает зеркала и делители, чтобы направить лазерный луч во все приёмники уровня.
+QUICKSTART:
+  - "git clone https://github.com/<owner>/laser-maze.git"
+  - "Открыть папку laser-maze в Unity Hub (Unity 6000.0.32f1)"
+  - "Открыть сцену Assets/Scenes/Boot.unity и нажать Play"
+STRUCTURE:
+  - "Assets/Scenes/ — сцены Boot, MainMenu, Game"
+  - "Assets/Scripts/Beam/ — LaserEmitter, BeamTracer, BeamRenderer, IBeamInteractable"
+  - "Assets/Scripts/Objects/ — Mirror, BeamSplitter, Receiver"
+  - "Assets/Scripts/Core/ — GameBootstrap, LevelLoader, LevelData, LevelGoal, SaveService, UndoStack"
+  - "Assets/Scripts/UI/ — UIManager, MirrorSelector"
+  - "Assets/Prefabs/ — префабы излучателя, зеркала, делителя, стены, приёмника"
+  - "Assets/StreamingAssets/Levels/ — JSON-файлы уровней"
+  - "docs/ — документация"
+DOCS_LINKS:
+  - "docs/about.md — об игре"
+  - "docs/install.md — установка и запуск"
+  - "docs/architecture.md — архитектура"
+  - "docs/level_format.md — формат уровней"
+  - "docs/guide.md — руководство игрока"
+  - "docs/faq.md — частые вопросы"
+  - "CHANGELOG.md — журнал изменений"
+LICENSE: MIT
+
+# --- doc_faq ---
+FACTS:
+  - "игра для Windows 10/11 x64"
+  - "уровень пройден, когда освещены все приёмники"
+  - "зеркало поворачивается клавишами Q и E на 15 градусов"
+  - "зеркала с замком повернуть нельзя"
+  - "Ctrl+Z отменяет последний поворот, R перезапускает уровень"
+  - "звёзды зависят от числа поворотов: три звезды — не больше эталона уровня"
+  - "следующий уровень открывается после прохождения предыдущего"
+  - "прогресс сохраняется автоматически в файл save.json"
+  - "луч отражается не более 32 раз"
+  - "делитель луча и пропускает луч, и отражает его копию"
+  - "сетевой игры и таблицы рекордов нет"
+QUESTIONS:
+  - "Как повернуть зеркало?"
+  - "Почему зеркало не поворачивается?"
+  - "Как получить три звезды?"
+MAX_QUESTIONS: 8
+
+# --- doc_changelog ---
+VERSION: 0.1.0
+RELEASE_DATE: "2026-12-10"
+GIT_LOG: |
+  9f1c2ab feat: save progress to save.json
+  8e7d3c1 feat: stars by par_moves on victory screen
+  7a6b5c4 fix: beam passed through mirror edge at 45 degrees
+  6c5d4e3 feat: undo last rotation with Ctrl+Z
+  5b4c3d2 refactor: recalc beam only after rotation
+  4a3b2c1 docs: update README
+  3f2e1d0 feat: beam splitter
+  2e1d0c9 feat: level selection screen
+  1d0c9b8 chore: bump URP to 17.0.3
+  0c9b8a7 feat: load levels from StreamingAssets JSON
+  fb8a796 feat: rotatable flat mirrors (Q/E, 15 deg)
+  ea79685 feat: laser emitter and beam tracing with Raycast
+  d968574 chore: init Unity 6 project

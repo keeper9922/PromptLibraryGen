@@ -27,10 +27,10 @@
 
 Настройки сборки:
 
-1. Build Profile — Windows, архитектура x86_64.
-2. Scripting Backend — IL2CPP.
-3. Scenes In Build — `Boot`, `MainMenu`, `Game`.
-4. Разрешение по умолчанию — 1920x1080, Fullscreen Window.
+1. Build Profile - Windows, архитектура x86_64.
+2. Scripting Backend - IL2CPP.
+3. Scenes In Build - `Boot`, `MainMenu`, `Game`.
+4. Разрешение по умолчанию - 1920x1080, Fullscreen Window.
 
 Результат сборки: `Builds/Windows/LaserMaze.exe`.
 

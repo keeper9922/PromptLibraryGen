@@ -161,7 +161,7 @@ def run_tests(test_dir):
                 continue
             out_path = (test_path.parent / case.get("output_file", "")).resolve()
             if not case.get("output_file") or not out_path.is_file():
-                rows.append((spec["template"], case["name"], subst, "нет ответа", "", "", "", "", "—"))
+                rows.append((spec["template"], case["name"], subst, "нет ответа", "", "", "", "", "-"))
                 continue
             m = check_output(out_path.read_text(encoding="utf-8"), case["expect"])
             (f_ok, f_all, extra_ok), (c_ok, c_all) = m["format"], m["coverage"]
@@ -170,7 +170,7 @@ def run_tests(test_dir):
                       and not m["hallucinations"] and (max_words is None or words <= max_words))
             rows.append((
                 spec["template"], case["name"], subst,
-                (f"{f_ok}/{f_all}" if f_all else "—") + ("" if extra_ok else ", блоки ✗"),
+                (f"{f_ok}/{f_all}" if f_all else "-") + ("" if extra_ok else ", блоки ✗"),
                 f"{c_ok}/{c_all} ({100 * c_ok // max(c_all, 1)}%)",
                 ", ".join(m["hallucinations"]) or "0",
                 f"{words}/{max_words}",
@@ -213,7 +213,7 @@ def main(argv=None):
     try:
         if args.cmd == "list":
             lib = registry()["library"]
-            print(f"{lib['name']} {lib['version']} — {lib['author']}")
+            print(f"{lib['name']} {lib['version']} - {lib['author']}")
             for t in list_templates():
                 print(f"  {t['id']:<20} {t['version']:<8} {t['description']}")
         elif args.cmd == "show":

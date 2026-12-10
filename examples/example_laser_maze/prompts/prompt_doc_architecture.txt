@@ -4,26 +4,26 @@
 Исходные данные (других фактов нет):
 Версия Unity: 6000.0.32f1
 Сцены:
-- Boot — загрузка настроек и сохранения, переход в меню
-- MainMenu — главное меню и выбор уровня
-- Game — общая сцена, в которой строится любой уровень из JSON
+- Boot - загрузка настроек и сохранения, переход в меню
+- MainMenu - главное меню и выбор уровня
+- Game - общая сцена, в которой строится любой уровень из JSON
 Скрипты (модули):
-- GameBootstrap — инициализация сервисов при старте; зависит от SaveService
-- LevelLoader — читает JSON уровня и создаёт объекты из префабов; зависит от LevelData
-- LevelData — сериализуемая модель уровня; без зависимостей
-- LaserEmitter — испускает луч и строит его путь; зависит от BeamTracer
-- BeamTracer — трассировка луча через Physics.Raycast и Vector3.Reflect с ограничением числа отражений; зависит от IBeamInteractable
-- IBeamInteractable — интерфейс объектов, реагирующих на луч
-- Mirror — плоское зеркало, реализует IBeamInteractable
-- BeamSplitter — делитель луча, реализует IBeamInteractable
-- Receiver — приёмник, сообщает об освещении; реализует IBeamInteractable
-- BeamRenderer — отрисовка пути луча через LineRenderer; зависит от LaserEmitter
-- MirrorSelector — выбор зеркала мышью и поворот клавишами; зависит от Mirror, UndoStack
-- UndoStack — история поворотов для Ctrl+Z
-- LevelGoal — проверяет, что освещены все приёмники; зависит от Receiver
-- SaveService — чтение и запись save.json
-- UIManager — меню, пауза, экран победы; зависит от LevelGoal, SaveService
-Данные: Уровни — JSON-файлы в Assets/StreamingAssets/Levels/. Прогресс игрока хранится в save.json в Application.persistentDataPath. Сервера и базы данных нет.
+- GameBootstrap - инициализация сервисов при старте; зависит от SaveService
+- LevelLoader - читает JSON уровня и создаёт объекты из префабов; зависит от LevelData
+- LevelData - сериализуемая модель уровня; без зависимостей
+- LaserEmitter - испускает луч и строит его путь; зависит от BeamTracer
+- BeamTracer - трассировка луча через Physics.Raycast и Vector3.Reflect с ограничением числа отражений; зависит от IBeamInteractable
+- IBeamInteractable - интерфейс объектов, реагирующих на луч
+- Mirror - плоское зеркало, реализует IBeamInteractable
+- BeamSplitter - делитель луча, реализует IBeamInteractable
+- Receiver - приёмник, сообщает об освещении; реализует IBeamInteractable
+- BeamRenderer - отрисовка пути луча через LineRenderer; зависит от LaserEmitter
+- MirrorSelector - выбор зеркала мышью и поворот клавишами; зависит от Mirror, UndoStack
+- UndoStack - история поворотов для Ctrl+Z
+- LevelGoal - проверяет, что освещены все приёмники; зависит от Receiver
+- SaveService - чтение и запись save.json
+- UIManager - меню, пауза, экран победы; зависит от LevelGoal, SaveService
+Данные: Уровни - JSON-файлы в Assets/StreamingAssets/Levels/. Прогресс игрока хранится в save.json в Application.persistentDataPath. Сервера и базы данных нет.
 Ограничения и решения:
 - одна сцена Game для всех уровней, уровень строится из JSON во время выполнения
 - луч пересчитывается только после поворота зеркала, а не каждый кадр

@@ -19,7 +19,7 @@
 | `objects[].type` | enum | да | Тип: `mirror`, `splitter`, `receiver`, `wall` |
 | `objects[].x`, `objects[].z` | integer | да | Клетка объекта |
 | `objects[].angle` | integer | да | Угол поворота, кратен 15, от 0 до 345 |
-| `objects[].locked` | boolean | да | `true` — игрок не может повернуть объект |
+| `objects[].locked` | boolean | да | `true` - игрок не может повернуть объект |
 | `par_moves` | integer | да | Эталонное число поворотов для трёх звёзд |
 
 ## JSON Schema

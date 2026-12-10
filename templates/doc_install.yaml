@@ -46,7 +46,7 @@ params:
     type: string
     required: true
   - name: KNOWN_ISSUES
-    description: Известные проблемы установки в виде «проблема — решение»
+    description: Известные проблемы установки в виде «проблема - решение»
     type: list
     required: false
     default: []

@@ -2,13 +2,13 @@
 данных «Уровень» (Assets/StreamingAssets/Levels/level_XX.json) для дизайнера уровней.
 
 Поля (других полей нет):
-- id: string — уникальный идентификатор, формат level_NN
-- title: string — название уровня
-- order: integer — порядковый номер, от 1
-- grid: object — размер поля в клетках: width, height (integer, 3–20)
-- emitter: object — излучатель: x, z (integer), direction (enum)
-- objects: array — объекты: type (enum), x, z (integer), angle (integer, кратно 15, 0–345), locked (boolean)
-- par_moves: integer — эталонное число поворотов для трёх звёзд
+- id: string - уникальный идентификатор, формат level_NN
+- title: string - название уровня
+- order: integer - порядковый номер, от 1
+- grid: object - размер поля в клетках: width, height (integer, 3–20)
+- emitter: object - излучатель: x, z (integer), direction (enum)
+- objects: array - объекты: type (enum), x, z (integer), angle (integer, кратно 15, 0–345), locked (boolean)
+- par_moves: integer - эталонное число поворотов для трёх звёзд
 Перечисления:
 - direction: north, east, south, west
 - type: mirror, splitter, receiver, wall

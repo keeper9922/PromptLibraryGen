@@ -17,7 +17,7 @@ params:
     type: string
     required: true
   - name: FIELDS
-    description: "Поля в виде «путь: тип — смысл»"
+    description: "Поля в виде «путь: тип - смысл»"
     type: list
     required: true
     constraints: {min_items: 3}

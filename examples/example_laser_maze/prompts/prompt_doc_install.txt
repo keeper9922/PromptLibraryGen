@@ -18,14 +18,14 @@
 - Открыть сцену Assets/Scenes/Boot.unity
 - Нажать Play
 Настройки сборки:
-- Build Profile — Windows, архитектура x86_64
-- Scripting Backend — IL2CPP
-- Scenes In Build — Boot, MainMenu, Game
-- Разрешение по умолчанию — 1920x1080, Fullscreen Window
+- Build Profile - Windows, архитектура x86_64
+- Scripting Backend - IL2CPP
+- Scenes In Build - Boot, MainMenu, Game
+- Разрешение по умолчанию - 1920x1080, Fullscreen Window
 Результат сборки: Builds/Windows/LaserMaze.exe
 Известные проблемы:
-- Розовые материалы после открытия — в Project Settings → Graphics не назначен URP Asset; назначить Assets/Settings/URP-Default.asset
-- Ошибки Input System при первом запуске — согласиться на перезапуск редактора с новым бэкендом ввода
+- Розовые материалы после открытия - в Project Settings → Graphics не назначен URP Asset; назначить Assets/Settings/URP-Default.asset
+- Ошибки Input System при первом запуске - согласиться на перезапуск редактора с новым бэкендом ввода
 
 Структура ответа строго такая, заголовки дословно:
 ## Системные требования

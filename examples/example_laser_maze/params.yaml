@@ -1,12 +1,12 @@
 # Параметры проекта ВКР: 3D-головоломка «Лазерный лабиринт» на Unity.
 # Один файл на все шаблоны: каждый шаблон берёт только свои параметры.
 
-GAME_NAME: Лазерный лабиринт
-PROJECT_NAME: Лазерный лабиринт
+GAME_NAME: Coherent
+PROJECT_NAME: JigsawGame
 PROJECT_PURPOSE: >
   Логическая 3D-игра-головоломка для ПК. На каждом уровне игрок
-  поворачивает зеркала и делители луча так, чтобы лазерный луч от
-  излучателя попал во все приёмники. Луч распространяется прямолинейно и
+  поворачивает зеркала и источники луча так, чтобы лазерный луч во все приёмники. 
+  Луч распространяется прямолинейно и
   отражается по закону «угол падения равен углу отражения». Уровни
   усложняются за счёт новых объектов и препятствий.
 AUDIENCE:
@@ -16,231 +16,335 @@ AUDIENCE:
 FEATURES:
   - "лазерный излучатель с заданным направлением луча"
   - "поворотные плоские зеркала, отражающие луч по закону отражения"
-  - "делитель луча, который пропускает луч и одновременно отражает его копию"
-  - "приёмники: уровень пройден, когда освещены все приёмники"
+  - "приёмники: уровень пройден, когда лазер попал во все приёмники"
   - "непрозрачные стены, которые блокируют луч"
-  - "выбор зеркала мышью и поворот клавишами Q и E на 15 градусов"
-  - "свободная камера вокруг уровня: вращение правой кнопкой мыши, приближение колесом"
-  - "отмена последнего поворота сочетанием Ctrl+Z"
-  - "загрузка уровней из JSON-файлов"
-  - "главное меню, выбор уровня, пауза, экран победы"
-  - "сохранение прогресса в JSON-файл"
+  - "прозрачные стены, которые блокируют луч, но позволяют игроку видеть, что происходит"
+  - "подбор объекта с помощью мыши и клавиши E"
+  - "подобранные объекты можно бросать на Q, чем дольше держится кнопка тем сильнее бросок"
+  - "подобранные объекты можно крутить на месте в руках, зажав ЛКМ"
+  - "подобранные объекты можно выбросить одним нажатием на Q"
+  - "подобранные объекты можно отдалять/приближать колёсиком мыши"
+  - "загрузка уровней из ScriptableObject и Scenes"
+  - "диегитическое главном меню, выбор уровня, пауза, экран поражения, экран победы"
+  - "нужно экономить энергию"
+  - "за каждую единицу энергию начиляются дополнительные очки"
+  - "очки подсчитываются в конце уровня и при проигрыше"
+  - "можно использовать объекты для нажатий на физические кнопки"
+  - "на Shift можно ускорить перемещение за счёт энергии"
+  - "при подборе предметов тратится дополнительная энергия"
+  - "сохранение прогресса в ScriptableObject"
 SCOPE_OUT:
   - сетевая игра и таблица рекордов
   - преломление, дифракция и цвет луча в первой итерации
   - редактор уровней внутри игры
   - мобильные платформы и консоли
   - серверная часть и база данных
-STACK: Unity 6000.0 LTS, C#, Universal Render Pipeline, Input System
+STACK: Unity 6000.3 LTS, C#, Universal Render Pipeline, Input System
 STATUS: прототип
 
 # --- doc_install ---
-REPO_URL: https://github.com/<owner>/laser-maze.git
-UNITY_VERSION: 6000.0.32f1
+REPO_URL: https://github.com/keeper9922/jigsawgame.git
+UNITY_VERSION: 6000.3.18f1
 TARGET_PLATFORMS: Windows 10/11 x64
 REQUIREMENTS:
   - "Windows 10/11 x64, 8 ГБ ОЗУ, видеокарта с поддержкой DirectX 11"
   - "Unity Hub 3.x"
-  - "Unity 6000.0.32f1 с модулем Windows Build Support (IL2CPP)"
-  - "Git 2.40 или новее"
+  - "Unity 6000.3.18f1 (сборка под Windows на Mono входит в редактор, отдельный модуль IL2CPP не нужен)"
+  - "Git 2.40 или новее и Git LFS 3.x (модели, текстуры и аудио хранятся в LFS)"
+  - "Odin Inspector (платный ассет из Asset Store), в репозиторий не входит"
 SETUP_STEPS:
-  - "Установить Unity Hub и через него Unity 6000.0.32f1 с модулем Windows Build Support (IL2CPP)"
-  - "Клонировать репозиторий: git clone https://github.com/<owner>/laser-maze.git"
-  - "В Unity Hub нажать Add → Add project from disk и выбрать папку laser-maze"
+  - "Установить Unity Hub и через него Unity 6000.3.18f1"
+  - "Установить Git LFS и один раз выполнить git lfs install"
+  - "Клонировать репозиторий: git clone https://github.com/keeper9922/jigsawgame.git"
+  - "В Unity Hub нажать Add → Add project from disk и выбрать папку jigsawgame"
   - "Открыть проект и дождаться импорта ассетов и пакетов"
-  - "Открыть сцену Assets/Scenes/Boot.unity"
-  - "Нажать Play"
+  - "Открыть сцену Assets/_Project/Scenes/MainMenu.unity"
+  - "Нажать Play. Системный префаб Resources/Systems.prefab (TickSystem, ScoreManager, SpawnManager) создаётся автоматически до загрузки сцены"
+  - "Импортировать Odin Inspector через Package Manager → My Assets (ставится в Assets/Plugins/Sirenix)"
 BUILD_SETTINGS:
-  - "Build Profile — Windows, архитектура x86_64"
-  - "Scripting Backend — IL2CPP"
-  - "Scenes In Build — Boot, MainMenu, Game"
-  - "Разрешение по умолчанию — 1920x1080, Fullscreen Window"
-BUILD_PATH: Builds/Windows/LaserMaze.exe
+  - "Build Profile - Windows (Assets/_Project/Settings/Build Profiles/New Windows Profile.asset), архитектура x86_64"
+  - "Scripting Backend - Mono"
+  - "Scenes In Build - MainMenu, IntroLevel, LevelAfter, DeathScene (Level1 в списке, но выключена)"
+  - "Разрешение по умолчанию - 1024x768, Fullscreen Window"
+  - "Render Pipeline - URP, ассет Assets/_Project/Settings/PC_RPAsset.asset"
+  - "Active Input Handling - Both (Input System 1.19 и старый Input Manager)"
+BUILD_PATH: Builds/Windows/JigsawGame.exe
 KNOWN_ISSUES:
-  - "Розовые материалы после открытия — в Project Settings → Graphics не назначен URP Asset; назначить Assets/Settings/URP-Default.asset"
-  - "Ошибки Input System при первом запуске — согласиться на перезапуск редактора с новым бэкендом ввода"
+  - "Без Git LFS вместо моделей и текстур скачиваются текстовые указатели: объекты пропадают, материалы розовые. Выполнить git lfs install и git lfs pull"
+  - "Laser.cs (строка 57) ссылается на тип LaserRetract, которого нет в проекте. Если редактор показывает ошибку компиляции, добавить этот класс или убрать проверку"
+  - "В Build Settings остались выключенные записи на несуществующие сцены Assets/Room1.unity и ParticlePack/Scenes/Main Scene. Удалить их, чтобы не путали"
+  - "Odin Inspector исключён из репозитория (.gitignore). Если он был установлен локально, на объектах, которые его используют, появится Missing Script. Установить Odin из Asset Store"
+  - "Ошибки компиляции «The type or namespace name 'Sirenix' could not be found» — не установлен Odin Inspector; импортировать его из Asset Store"
 
 # --- doc_architecture ---
 SCENES:
-  - "Boot — загрузка настроек и сохранения, переход в меню"
-  - "MainMenu — главное меню и выбор уровня"
-  - "Game — общая сцена, в которой строится любой уровень из JSON"
+  - "MainMenu - главное меню, запуск уровня по индексу сцены (MenuManager)"
+  - "IntroLevel - первый игровой уровень: лазерные головоломки, переноска объектов, зарядники энергии"
+  - "LevelAfter - следующий уровень, загружается по buildIndex + 1 через LevelLoader"
+  - "DeathScene - экран смерти при обнулении энергии, показывает счёт (GameOverUI)"
+  - "Level1 - уровень в разработке, из сборки исключён"
 MODULES:
-  - "GameBootstrap — инициализация сервисов при старте; зависит от SaveService"
-  - "LevelLoader — читает JSON уровня и создаёт объекты из префабов; зависит от LevelData"
-  - "LevelData — сериализуемая модель уровня; без зависимостей"
-  - "LaserEmitter — испускает луч и строит его путь; зависит от BeamTracer"
-  - "BeamTracer — трассировка луча через Physics.Raycast и Vector3.Reflect с ограничением числа отражений; зависит от IBeamInteractable"
-  - "IBeamInteractable — интерфейс объектов, реагирующих на луч"
-  - "Mirror — плоское зеркало, реализует IBeamInteractable"
-  - "BeamSplitter — делитель луча, реализует IBeamInteractable"
-  - "Receiver — приёмник, сообщает об освещении; реализует IBeamInteractable"
-  - "BeamRenderer — отрисовка пути луча через LineRenderer; зависит от LaserEmitter"
-  - "MirrorSelector — выбор зеркала мышью и поворот клавишами; зависит от Mirror, UndoStack"
-  - "UndoStack — история поворотов для Ctrl+Z"
-  - "LevelGoal — проверяет, что освещены все приёмники; зависит от Receiver"
-  - "SaveService — чтение и запись save.json"
-  - "UIManager — меню, пауза, экран победы; зависит от LevelGoal, SaveService"
+  - "SystemsBootstrap (Core) - до загрузки первой сцены создаёт Resources/Systems.prefab и помечает его DontDestroyOnLoad; без зависимостей в коде"
+  - "TickSystem (Core) - глобальный тик раз в 0,2 с (событие OnTick) и раз в 1 с (OnTick5); без зависимостей"
+  - "ScoreManager (Core) - синглтон счёта уровня и общего счёта, бонус за оставшуюся энергию; без зависимостей"
+  - "SpawnManager (Core) - синглтон, создаёт игрока на Spawnpoint и завершает уровень; зависит от ScoreManager, Spawnpoint, Energy"
+  - "LevelLoader (Core) - переход между сценами с анимацией; зависит от SpawnManager, ScoreManager"
+  - "FirstPersonController (Player) - движение, прыжок и спринт от первого лица; зависит от JigSawInputActions, SingletonCharacter"
+  - "CameraRotation (Player) - обзор мышью и наклон камеры; зависит от JigSawInputActions, FirstPersonController, SingletonCharacter"
+  - "Energy (Player/Energy) - запас энергии игрока, события Changed и Depleted; без зависимостей"
+  - "EnergyDrain, SprintEnergyCost, CarryEnergyCost, PlayerDeath (Player/Energy) - расход энергии и смерть при обнулении; зависят от Energy, а также от FirstPersonController, Interactor, SpawnManager, ScoreManager"
+  - "Interactor (Player/Interaction) - машина состояний взаимодействия; зависит от InteractionContext, InteractionScanner, IInteractionState, InteractionSettings"
+  - "IdleState, CarryState, InspectState (Player/Interaction/States) - состояния: свободен, несёт объект, осматривает объект; зависят от InteractionContext, ICarryable, IInspectable, IInteractable, ThrowCharger, TrajectoryPredictor"
+  - "InteractionScanner (Player/Interaction) - луч из камеры ищет объект под прицелом и показывает подсказку; зависит от IInteractable, UIManager, OnHoverInfo"
+  - "ICarryable, IInspectable, IInteractable, InteractionSettings (Interaction) - контракты объектов и ScriptableObject с настройками; без зависимостей"
+  - "Laser (Gameplay/Lasers) - луч через Physics.Raycast с ограничением числа отражений, отрисовка LineRenderer; объявляет интерфейс ILaserInteractable"
+  - "LaserReflect, LaserRedirect (Gameplay/Lasers) - отражение и перенаправление луча; реализуют ILaserInteractable"
+  - "LaserReceiver (Gameplay/Lasers) - триггер на точку попадания луча (тег LaserEndPoint), вызывает UnityEvent; связан с дверьми через инспектор"
+  - "EnergyCharger и наследники (Gameplay/Chargers) - мгновенная, постепенная и интерактивная зарядка энергии; зависят от Energy, TickSystem, IInteractable"
+  - "GrabbableObject, PhysicsButton, LaserDoorController, CarryPointCheckbox (Gameplay/Puzzles) - переносимые объекты, физические кнопки, двери и точки установки; GrabbableObject реализует ICarryable"
+  - "UIManager, EnergyHudView, ThrowPowerView, GameOverUI (UI) - подсказки, HUD энергии, шкала силы броска, экран счёта; зависят от Energy, EnergyDrain, Interactor, ScoreManager"
+  - "MonitorScreen, MonitorGraphicRaycaster (UI/Diegetic) - UI на мониторах внутри мира, клики через лучи из камеры; зависят друг от друга"
 DATA_SOURCE: >
-  Уровни — JSON-файлы в Assets/StreamingAssets/Levels/. Прогресс игрока
-  хранится в save.json в Application.persistentDataPath. Сервера и базы
-  данных нет.
+  Уровни - отдельные сцены в Assets/_Project/Scenes, порядок задаёт список
+  сцен сборки. Настройки взаимодействия лежат в ScriptableObject
+  Assets/_Project/Data/Interaction Settings.asset, схема ввода - в
+  Assets/JigSawInputActions.inputactions. Счёт и энергия хранятся только
+  в памяти (ScoreManager живёт на DontDestroyOnLoad-префабе Systems). Сохранений
+  на диск, сервера и базы данных нет.
 CONSTRAINTS:
-  - "одна сцена Game для всех уровней, уровень строится из JSON во время выполнения"
-  - "луч пересчитывается только после поворота зеркала, а не каждый кадр"
-  - "не более 32 отражений на один луч, чтобы исключить зацикливание"
-  - "все объекты, реагирующие на луч, реализуют IBeamInteractable"
-  - "зеркала поворачиваются только вокруг вертикальной оси с шагом 15 градусов"
+  - "каждый уровень - отдельная сцена, переход на следующую по buildIndex + 1"
+  - "глобальные системы существуют в единственном экземпляре и создаются SystemsBootstrap до загрузки сцены"
+  - "луч лазера пересчитывается каждый кадр в LateUpdate"
+  - "не более maxReflections = 10 отражений на луч, дальность maxDistance = 1000"
+  - "объекты, меняющие путь луча, реализуют ILaserInteractable; приёмники срабатывают по триггеру с тегом LaserEndPoint"
+  - "игрок взаимодействует с объектами только через ICarryable, IInspectable и IInteractable"
+  - "периодическая логика (зарядка, расход энергии) идёт через тик TickSystem (0,2 с), а не через Update"
+  - "весь игровой код - одна сборка JigsawGame.Runtime (Input System, Cinemachine, TextMeshPro, UGUI, URP)"
 DIAGRAM: mermaid
-
 # --- doc_data_schema ---
-ENTITY_NAME: Уровень
-FILE_PATH: Assets/StreamingAssets/Levels/level_XX.json
+ENTITY_NAME: Настройки взаимодействия (InteractionSettings)
+FILE_PATH: Assets/_Project/Data/Interaction Settings.asset
 FIELDS:
-  - "id: string — уникальный идентификатор, формат level_NN"
-  - "title: string — название уровня"
-  - "order: integer — порядковый номер, от 1"
-  - "grid: object — размер поля в клетках: width, height (integer, 3–20)"
-  - "emitter: object — излучатель: x, z (integer), direction (enum)"
-  - "objects: array — объекты: type (enum), x, z (integer), angle (integer, кратно 15, 0–345), locked (boolean)"
-  - "par_moves: integer — эталонное число поворотов для трёх звёзд"
+  - "interactionDistance: number - дистанция, на которой InteractionScanner замечает объект, в метрах; не меньше 0, по умолчанию 3"
+  - "minDistanceModifier: number - множитель к holdDistance для ближайшего положения переносимого предмета; не меньше 0, по умолчанию 0.7"
+  - "maxDistanceModifier: number - множитель к holdDistance для дальнего положения предмета; не меньше minDistanceModifier, по умолчанию 1.5"
+  - "maxCarryDistance: number - если предмет оказался дальше от игрока, он выпадает из рук, в метрах; не меньше 0, по умолчанию 6"
+  - "holdDistance: number - расстояние от камеры до предмета при переноске и осмотре, в метрах; не меньше 0, по умолчанию 1"
+  - "carryLayer: integer - слой Unity, на который переводится переносимый предмет; от 0 до 31, по умолчанию 12"
+  - "maxThrowingHoldTime: number - сколько секунд держать Q, чтобы набрать полную силу броска; не меньше 0, по умолчанию 1"
+  - "maxThrowPower: number - сила броска при полном заряде (импульс); не меньше 0, по умолчанию 200"
 ENUMS:
-  - "direction: north, east, south, west"
-  - "type: mirror, splitter, receiver, wall"
+  - "нет"
 SAMPLE: |
-  {
-    "id": "level_03",
-    "title": "Двойной поворот",
-    "order": 3,
-    "grid": {"width": 7, "height": 7},
-    "emitter": {"x": 0, "z": 3, "direction": "east"},
-    "objects": [
-      {"type": "mirror", "x": 3, "z": 3, "angle": 45, "locked": false},
-      {"type": "mirror", "x": 3, "z": 6, "angle": 0, "locked": false},
-      {"type": "wall", "x": 5, "z": 3, "angle": 0, "locked": true},
-      {"type": "receiver", "x": 6, "z": 6, "angle": 270, "locked": true}
-    ],
-    "par_moves": 4
-  }
+  MonoBehaviour:
+    m_Script: {fileID: 11500000, guid: b4009e37cbe7472b9948898d031f35fe, type: 3}
+    m_Name: Interaction Settings
+    interactionDistance: 3
+    minDistanceModifier: 0.7
+    maxDistanceModifier: 1.5
+    maxCarryDistance: 6
+    holdDistance: 1
+    carryLayer: 12
+    maxThrowingHoldTime: 1
+    maxThrowPower: 200
 SCHEMA_DRAFT: "2020-12"
 
 # --- doc_gui_guide ---
 USER_ROLE: игрок, который впервые запустил игру
 SCREENS:
-  - "Главное меню — кнопки «Играть», «Выбор уровня», «Настройки», «Выход»"
-  - "Выбор уровня — сетка уровней с номерами и звёздами; закрытые уровни отмечены замком"
-  - "Игровой экран — уровень, счётчик поворотов, кнопки «Пауза» и «Заново»"
-  - "Пауза — кнопки «Продолжить», «Заново», «В меню»"
-  - "Победа — надпись «Уровень пройден», звёзды, кнопки «Дальше» и «В меню»"
+  - "Главное меню - стилизовано под терминал: заголовок «The Laser», строка «EMERGENCY STATE - POWER CRITICAL», команды «start new» (новая игра), «load» (три слота сохранений, пока пустые) и «exit» (выход)"
+  - "Игровой экран (HUD) - шкала энергии с текущим значением из 100 и скоростью расхода в секунду, подсказка с названием объекта под прицелом в квадратных скобках, шкала силы броска во время замаха"
+  - "Мониторы на уровне - экраны внутри игрового мира, их кнопки нажимаются прицелом"
+  - "Game Over - появляется, когда кончилась энергия: «Level Score», «Total Score», кнопки «Try again», «To menu», «Exit»"
 CONTROLS:
-  - "ЛКМ по зеркалу — выбрать зеркало"
-  - "Q — повернуть выбранное зеркало на 15° против часовой стрелки"
-  - "E — повернуть выбранное зеркало на 15° по часовой стрелке"
-  - "Ctrl+Z — отменить последний поворот"
-  - "ПКМ + движение мыши — вращать камеру вокруг уровня"
-  - "Колесо мыши — приблизить или отдалить камеру"
-  - "R — перезапустить уровень"
-  - "Esc — пауза"
+  - "W, A, S, D - движение"
+  - "Мышь - осмотреться"
+  - "Shift (удерживать) - бег, дополнительно тратит 7 ед. энергии в секунду"
+  - "Пробел - прыжок"
+  - "E или ЛКМ - взаимодействовать с объектом под прицелом: взять предмет, осмотреть его, нажать или включить; повторное нажатие кладёт предмет"
+  - "Q (удерживать и отпустить) - бросить предмет; чем дольше держать (до 1 с), тем сильнее бросок, траектория показывается заранее"
+  - "Q во время осмотра - вернуть предмет на место"
+  - "ПКМ (удерживать) + мышь - вращать предмет в руках"
+  - "Колесо мыши - приблизить или отдалить предмет в руках"
 GAME_OBJECTS:
-  - "Излучатель — испускает красный лазерный луч в одном направлении"
-  - "Зеркало — отражает луч; поворачивается, если на нём нет замка"
-  - "Делитель луча — пропускает луч дальше и одновременно отражает его копию"
-  - "Стена — останавливает луч"
-  - "Приёмник — загорается зелёным, когда в него попадает луч"
+  - "Лазерный излучатель - испускает луч; бывает неподвижным и переносным"
+  - "Отражающий куб - отражает луч от своей поверхности, его можно взять и повернуть"
+  - "Перенаправитель - принимает луч и выпускает его из своей выходной точки в заданном направлении"
+  - "Приёмник лазера - срабатывает, когда в него попадает луч, и открывает связанную с ним дверь"
+  - "Лазерная дверь - барьер из лазеров, исчезает при срабатывании приёмника или кнопки"
+  - "Физическая кнопка - нажимается, если на неё встать или положить предмет"
+  - "Зарядник энергии - над ним показан остаток «текущий/ёмкость»; одни отдают весь заряд сразу, другие заряжают постепенно и сами восстанавливаются"
+  - "Выход с уровня - зона, войдя в которую игрок переходит на следующий уровень"
 SCENARIOS:
-  - "пройти первый уровень"
-  - "повернуть зеркало так, чтобы луч попал в приёмник"
-  - "отменить неудачный поворот"
-  - "перезапустить уровень"
-  - "получить три звезды"
+  - "начать новую игру из главного меню"
+  - "пополнить энергию у зарядника, пока она не закончилась"
+  - "взять предмет, повернуть его и бросить"
+  - "направить луч через отражающий куб на приёмник, чтобы открыть дверь"
+  - "перейти на следующий уровень"
+  - "начать заново после экрана Game Over"
 TONE: на вы
 
 # --- doc_code_comments ---
-FILE_NAME: BeamTracer.cs
+FILE_NAME: Laser.cs
 CONTEXT: >
-  Статический класс трассировки лазерного луча. Его вызывает LaserEmitter
-  после каждого поворота зеркала, а результат рисует BeamRenderer.
+  Компонент лазерного излучателя (пространство имён JigsawGame.Gameplay.Lasers).
+  Каждый кадр в LateUpdate строит путь луча через Physics.Raycast. Если луч
+  попал в объект с ILaserInteractable (LaserReflect, LaserRedirect), тот меняет
+  позицию и направление луча и решает, продолжать ли его. Путь рисуется
+  LineRenderer, а в конец луча ставится объект endPoint; по нему LaserReceiver
+  узнаёт о попадании (триггер с тегом LaserEndPoint). Закомментированный блок
+  с тегами Reflect и Retract — старая реализация, оставленная до перехода на
+  интерфейс.
 CODE: |
-  using System.Collections.Generic;
   using UnityEngine;
 
-  public static class BeamTracer
+  namespace JigsawGame.Gameplay.Lasers
   {
-      public const int MaxBounces = 32;
-      public const float MaxDistance = 100f;
-
-      public static List<Vector3> Trace(Vector3 origin, Vector3 direction, LayerMask mask, List<IBeamInteractable> hits)
+      public interface ILaserInteractable
       {
-          var points = new List<Vector3> { origin };
-          for (int i = 0; i < MaxBounces; i++)
+          bool ProcessLaser(ref Vector3 position, ref Vector3 direction, RaycastHit hit);
+      }
+  public class Laser : MonoBehaviour
+  {
+      public Transform endPoint;
+      public LayerMask laserIgnoreMask;
+      public int maxReflections = 10;
+      public float maxDistance = 1000f;
+
+      private LineRenderer _lr;
+      private Vector3[] _positions;
+      private Vector3 _finalPos; // считаем последнюю точку
+      private int _currentPositions;
+      
+      // Start is called once before the first execution of Update after the MonoBehaviour is created
+      private void Start()
+      {
+          _lr = GetComponent<LineRenderer>();
+          _positions = new Vector3[maxReflections+1]; // +1 для начальной точки
+          endPoint = Instantiate(endPoint, transform.position, Quaternion.identity);
+      }
+
+      // Update is called once per frame
+      private void LateUpdate()
+      {
+          _lr.SetPosition(0, transform.position);
+          CalculateLaserPath();
+          UpdateLineRenderer();
+          UpdateEndPoint();
+      }
+
+      private void CalculateLaserPath()
+      {
+          _currentPositions = 1;
+          var currentPosition = transform.position;
+          var currentDirection = transform.forward;
+          for (var i = 1; i < maxReflections; i++)
           {
-              if (!Physics.Raycast(origin, direction, out RaycastHit hit, MaxDistance, mask))
+              if (Physics.Raycast(currentPosition, currentDirection, out var hit, maxDistance, laserIgnoreMask))
               {
-                  points.Add(origin + direction * MaxDistance);
+                  _positions[_currentPositions] = hit.point;
+                  _currentPositions++;
+                  /*if (hit.collider.CompareTag("Reflect"))
+                  {
+                      currentDirection = Vector3.Reflect(currentDirection, hit.normal);
+                      currentPosition = hit.point + currentDirection * 0.001f; // избегаем самопересечения
+                  }
+
+                  if (hit.collider.CompareTag("Retract"))
+                  {
+                      if (hit.collider.TryGetComponent(out LaserRetract retract))
+                      {
+                          retract.StartLaser();
+                      }
+                  }*/
+                  if (hit.collider.TryGetComponent(out ILaserInteractable laserInteractable))
+                  {
+                      var shouldContinue = laserInteractable.ProcessLaser(ref currentPosition, ref currentDirection, hit);
+                      currentPosition += currentDirection * 0.001f;
+                      if (!shouldContinue) break;
+                  }
+                  else break;
+              }
+              else
+              {
+                  _positions[_currentPositions] = currentDirection * maxDistance;
                   break;
               }
-              points.Add(hit.point);
-              var target = hit.collider.GetComponent<IBeamInteractable>();
-              if (target == null)
-                  break;
-              hits.Add(target);
-              if (!target.TryReflect(direction, hit.normal, out Vector3 reflected))
-                  break;
-              origin = hit.point + reflected * 0.001f;
-              direction = reflected;
           }
-          return points;
       }
-
-      public static Vector3 Reflect(Vector3 direction, Vector3 normal)
+      private void UpdateLineRenderer()
       {
-          return Vector3.Reflect(direction, normal).normalized;
+          _lr.positionCount = _currentPositions;
+          for (var i = 1; i < _currentPositions; i++)
+              _lr.SetPosition(i, _positions[i]);
       }
+      private void UpdateEndPoint()
+      {
+          if (_currentPositions > 1)
+          {
+              endPoint.position = _positions[_currentPositions-1];
+              return; 
+          }
+          endPoint.position = transform.forward * maxDistance;
+      }
+  }
   }
 COMMENT_LANG: русский
 
 # --- doc_readme ---
-ONE_LINER: Логическая 3D-игра-головоломка на Unity, в которой игрок поворачивает зеркала и делители, чтобы направить лазерный луч во все приёмники уровня.
+ONE_LINER: 3D-головоломка от первого лица на Unity, в которой игрок с ограниченным запасом энергии переносит предметы и направляет лазерные лучи через отражатели к приёмникам, чтобы открыть путь к следующему уровню.
 QUICKSTART:
-  - "git clone https://github.com/<owner>/laser-maze.git"
-  - "Открыть папку laser-maze в Unity Hub (Unity 6000.0.32f1)"
-  - "Открыть сцену Assets/Scenes/Boot.unity и нажать Play"
+  - "Установить Git LFS и выполнить git lfs install"
+  - "git clone https://github.com/keeper9922/jigsawgame.git"
+  - "Открыть папку jigsawgame в Unity Hub (Unity 6000.3.18f1)"
+  - "Импортировать Odin Inspector из Asset Store (в репозиторий не входит)"
+  - "Открыть сцену Assets/_Project/Scenes/MainMenu.unity и нажать Play"
 STRUCTURE:
-  - "Assets/Scenes/ — сцены Boot, MainMenu, Game"
-  - "Assets/Scripts/Beam/ — LaserEmitter, BeamTracer, BeamRenderer, IBeamInteractable"
-  - "Assets/Scripts/Objects/ — Mirror, BeamSplitter, Receiver"
-  - "Assets/Scripts/Core/ — GameBootstrap, LevelLoader, LevelData, LevelGoal, SaveService, UndoStack"
-  - "Assets/Scripts/UI/ — UIManager, MirrorSelector"
-  - "Assets/Prefabs/ — префабы излучателя, зеркала, делителя, стены, приёмника"
-  - "Assets/StreamingAssets/Levels/ — JSON-файлы уровней"
-  - "docs/ — документация"
+  - "Assets/_Project/Scenes/ - сцены MainMenu, IntroLevel, LevelAfter, DeathScene, Level1"
+  - "Assets/_Project/Scripts/Runtime/Core/ - загрузка систем, тик, счёт, появление игрока, смена уровней, ввод (сборка JigsawGame.Runtime)"
+  - "Assets/_Project/Scripts/Runtime/Player/ - контроллер от первого лица, камера, энергия, взаимодействие с предметами и бросок"
+  - "Assets/_Project/Scripts/Runtime/Interaction/ - интерфейсы ICarryable, IInspectable, IInteractable и InteractionSettings"
+  - "Assets/_Project/Scripts/Runtime/Gameplay/ - лазеры, зарядники энергии, кнопки, двери, переносимые объекты"
+  - "Assets/_Project/Scripts/Runtime/UI/ - HUD энергии и броска, подсказки, экран Game Over, мониторы внутри мира"
+  - "Assets/_Project/Scripts/Tests/ - тестовые объекты для сцен (сборка JigsawGame.Testing)"
+  - "Assets/_Project/Prefabs/ - игрок, системы, лазеры, интерактивные объекты, UI"
+  - "Assets/_Project/Data/ - ScriptableObject с настройками взаимодействия"
+  - "Assets/Resources/Systems.prefab - глобальные системы, создаются автоматически при запуске"
+  - "Assets/JigSawInputActions.inputactions - схема управления (Input System)"
+  - "Documentation/ - документация, в том числе карта зависимостей скриптов"
 DOCS_LINKS:
-  - "docs/about.md — об игре"
-  - "docs/install.md — установка и запуск"
-  - "docs/architecture.md — архитектура"
-  - "docs/level_format.md — формат уровней"
-  - "docs/guide.md — руководство игрока"
-  - "docs/faq.md — частые вопросы"
-  - "CHANGELOG.md — журнал изменений"
+  - "Documentation/about.md - об игре"
+  - "Documentation/install.md - установка и запуск"
+  - "Documentation/architecture.md - архитектура"
+  - "Documentation/data_schema.md - настройки взаимодействия"
+  - "Documentation/guide.md - руководство игрока"
+  - "Documentation/faq.md - частые вопросы"
+  - "Documentation/script-dependencies.html - карта зависимостей скриптов"
+  - "CHANGELOG.md - журнал изменений"
 LICENSE: MIT
 
 # --- doc_faq ---
 FACTS:
-  - "игра для Windows 10/11 x64"
-  - "уровень пройден, когда освещены все приёмники"
-  - "зеркало поворачивается клавишами Q и E на 15 градусов"
-  - "зеркала с замком повернуть нельзя"
-  - "Ctrl+Z отменяет последний поворот, R перезапускает уровень"
-  - "звёзды зависят от числа поворотов: три звезды — не больше эталона уровня"
-  - "следующий уровень открывается после прохождения предыдущего"
-  - "прогресс сохраняется автоматически в файл save.json"
-  - "луч отражается не более 32 раз"
-  - "делитель луча и пропускает луч, и отражает его копию"
+  - "игра для Windows 10/11 x64, текущая версия 1.7.1 alpha"
+  - "запас энергии - 100 единиц, она тратится постоянно"
+  - "бег тратит дополнительно 7 единиц в секунду, переноска предмета - 3 единицы в секунду"
+  - "когда энергия кончается, появляется экран Game Over: можно начать уровень заново или выйти в меню"
+  - "энергию пополняют зарядники; над каждым показан остаток заряда, восстанавливающиеся зарядники копят его снова раз в секунду"
+  - "уровень пройден, когда игрок дошёл до выхода; двери к выходу открывают лазерные приёмники и кнопки"
+  - "луч отражается от отражающих кубов и перенаправителей, на одном луче не больше 10 точек"
+  - "предмет нельзя положить, если он пересекается со стеной или другим объектом"
+  - "предмет выпадает из рук, если отойти от него дальше 6 метров; осмотр прерывается, если игрок сдвинулся с места"
+  - "очки за уровень - фиксированная награда плюс бонус за оставшуюся энергию"
+  - "прогресс не сохраняется: слоты загрузки в меню пока не работают"
   - "сетевой игры и таблицы рекордов нет"
 QUESTIONS:
-  - "Как повернуть зеркало?"
-  - "Почему зеркало не поворачивается?"
-  - "Как получить три звезды?"
+  - "Почему энергия уменьшается, даже когда я стою на месте?"
+  - "Как пополнить энергию?"
+  - "Что делать, если энергия закончилась?"
+  - "Как направить лазер на приёмник?"
+  - "Почему не получается положить предмет?"
+  - "Как бросить предмет дальше?"
+  - "Можно ли сохранить игру?"
 MAX_QUESTIONS: 8
 
 # --- doc_changelog ---

@@ -17,17 +17,17 @@ params:
     type: string
     required: true
   - name: SCREENS
-    description: Экраны в виде «экран — элементы»
+    description: Экраны в виде «экран - элементы»
     type: list
     required: true
     constraints: {min_items: 2}
   - name: CONTROLS
-    description: Управление в виде «клавиша — действие»
+    description: Управление в виде «клавиша - действие»
     type: list
     required: true
     constraints: {min_items: 3}
   - name: GAME_OBJECTS
-    description: Игровые объекты уровня в виде «объект — поведение»
+    description: Игровые объекты уровня в виде «объект - поведение»
     type: list
     required: true
   - name: SCENARIOS

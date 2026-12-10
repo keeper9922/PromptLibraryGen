@@ -17,12 +17,12 @@ params:
     type: string
     required: true
   - name: SCENES
-    description: Сцены в виде «сцена — назначение»
+    description: Сцены в виде «сцена - назначение»
     type: list
     required: true
     constraints: {min_items: 2}
   - name: MODULES
-    description: Скрипты в виде «модуль — назначение; зависит от ...»
+    description: Скрипты в виде «модуль - назначение; зависит от ...»
     type: list
     required: true
     constraints: {min_items: 4}

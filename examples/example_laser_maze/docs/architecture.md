@@ -28,10 +28,10 @@ flowchart LR
 |---|---|---|
 | GameBootstrap | Инициализация сервисов при старте | SaveService |
 | LevelLoader | Чтение JSON уровня и создание объектов из префабов | LevelData |
-| LevelData | Сериализуемая модель уровня | — |
+| LevelData | Сериализуемая модель уровня | - |
 | LaserEmitter | Испускает луч и строит его путь | BeamTracer |
 | BeamTracer | Трассировка луча через `Physics.Raycast` и `Vector3.Reflect` с ограничением числа отражений | IBeamInteractable |
-| IBeamInteractable | Интерфейс объектов, реагирующих на луч | — |
+| IBeamInteractable | Интерфейс объектов, реагирующих на луч | - |
 | Mirror | Плоское зеркало | IBeamInteractable (реализует) |
 | BeamSplitter | Делитель луча | IBeamInteractable (реализует) |
 | Receiver | Приёмник, сообщает об освещении | IBeamInteractable (реализует) |

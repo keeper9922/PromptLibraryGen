@@ -1,0 +1,12 @@
+template: doc_faq
+template_version: 1.0.0
+cases:
+  - name: laser_maze
+    params_file: ../examples/example_laser_maze/params.yaml
+    output_file: ../examples/example_laser_maze/docs/faq.md
+    expect:
+      headings: ["## Частые вопросы", "### Как повернуть зеркало?", "### Почему зеркало не поворачивается?", "### Как получить три звезды?"]
+      count: {"### ": 8}
+      must_contain: ["Q и E", "замок", "save.json", "Ctrl+Z"]
+      must_not_contain: ["macOS", "Steam", "достижени", "мультиплеер появится", "ты "]
+      max_words: 700

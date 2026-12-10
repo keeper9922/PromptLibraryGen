@@ -1,0 +1,46 @@
+id: doc_faq
+version: 1.0.0
+description: Генерация FAQ для игроков
+author: Эльдаров А. А.
+tags: [faq, support]
+model:
+  temperature: 0.4
+  max_tokens: 2000
+
+params:
+  - name: GAME_NAME
+    description: Название игры
+    type: string
+    required: true
+  - name: FACTS
+    description: Факты об игре, из которых строятся ответы
+    type: list
+    required: true
+    constraints: {min_items: 5}
+  - name: QUESTIONS
+    description: Вопросы, которые обязательно должны войти
+    type: list
+    required: false
+    default: []
+  - name: MAX_QUESTIONS
+    description: Сколько вопросов всего
+    type: integer
+    required: false
+    default: 8
+    constraints: {min: 3, max: 15}
+
+template:
+  role: user
+  content: |
+    Ты специалист поддержки игроков. Составь FAQ для игры «{GAME_NAME}».
+
+    Факты (других фактов нет):
+    {FACTS}
+    Обязательные вопросы:
+    {QUESTIONS}
+
+    Требования:
+    - Заголовок «## Частые вопросы», затем ровно {MAX_QUESTIONS} вопросов, каждый — подзаголовок ### с вопросительным знаком.
+    - Сначала обязательные вопросы, остальные подбери сам по фактам.
+    - Ответ — 1–3 предложения и опирается только на факты. Если факта нет, вопрос не задавай.
+    - Обращение на вы. Выведи только Markdown, без вступления.

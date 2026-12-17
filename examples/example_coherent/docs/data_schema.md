@@ -1,45 +1,90 @@
 ## Назначение файла
 
-`Assets/_Project/Data/Interaction Settings.asset` хранит настройки взаимодействия игрока с предметами (InteractionSettings): на каком расстоянии замечается объект, где предмет держится в руках, когда он выпадает и насколько сильным может быть бросок. Меняя эти значения, дизайнер уровней настраивает ощущение от переноски и броска без правки кода.
+Файл `Assets/_Project/Data/Interaction Settings.asset` хранит настройки взаимодействия игрока с объектами (InteractionSettings). В нём задаются:
+
+- дистанция, на которой `InteractionScanner` замечает объект;
+- положение предмета в руках при переноске и осмотре;
+- дистанция, после которой предмет выпадает из рук;
+- слой Unity для переносимого предмета;
+- параметры заряда и силы броска (клавиша Q).
+
+Значения влияют на ощущение управления во всех уровнях, поэтому меняйте их осторожно. Перечислений в файле нет.
 
 ## Поля
 
 | Поле | Тип | Обязательное | Описание |
 |---|---|---|---|
-| interactionDistance | number | да | Дистанция, на которой InteractionScanner замечает объект, в метрах; не меньше 0, по умолчанию 3 |
-| minDistanceModifier | number | да | Множитель к holdDistance для ближайшего положения переносимого предмета; не меньше 0, по умолчанию 0.7 |
-| maxDistanceModifier | number | да | Множитель к holdDistance для дальнего положения предмета; не меньше minDistanceModifier, по умолчанию 1.5 |
-| maxCarryDistance | number | да | Если предмет оказался дальше от игрока, он выпадает из рук, в метрах; не меньше 0, по умолчанию 6 |
-| holdDistance | number | да | Расстояние от камеры до предмета при переноске и осмотре, в метрах; не меньше 0, по умолчанию 1 |
-| carryLayer | integer | да | Слой Unity, на который переводится переносимый предмет; от 0 до 31, по умолчанию 12 |
-| maxThrowingHoldTime | number | да | Сколько секунд держать Q, чтобы набрать полную силу броска; не меньше 0, по умолчанию 1 |
-| maxThrowPower | number | да | Сила броска при полном заряде (импульс); не меньше 0, по умолчанию 200 |
+| `interactionDistance` | number | Нет | Дистанция, на которой `InteractionScanner` замечает объект, в метрах. Не меньше 0. По умолчанию `3`. |
+| `minDistanceModifier` | number | Нет | Множитель к `holdDistance` для ближайшего положения переносимого предмета. Не меньше 0. По умолчанию `0.7`. |
+| `maxDistanceModifier` | number | Нет | Множитель к `holdDistance` для дальнего положения предмета. Не меньше `minDistanceModifier`. По умолчанию `1.5`. |
+| `maxCarryDistance` | number | Нет | Если предмет оказался дальше этой дистанции от игрока, он выпадает из рук, в метрах. Не меньше 0. По умолчанию `6`. |
+| `holdDistance` | number | Нет | Расстояние от камеры до предмета при переноске и осмотре, в метрах. Не меньше 0. По умолчанию `1`. |
+| `carryLayer` | integer | Нет | Слой Unity, на который переводится переносимый предмет. От 0 до 31. По умолчанию `12`. |
+| `maxThrowingHoldTime` | number | Нет | Сколько секунд держать Q, чтобы набрать полную силу броска. Не меньше 0. По умолчанию `1`. |
+| `maxThrowPower` | number | Нет | Сила броска (импульс) при полном заряде. Не меньше 0. По умолчанию `200`. |
 
-Перечислений нет. Условие "maxDistanceModifier не меньше minDistanceModifier" сравнивает два поля и в JSON Schema не выражается: его проверяет сам дизайнер.
+Правило «`maxDistanceModifier` не меньше `minDistanceModifier`» связывает два поля. В JSON Schema draft 2020-12 такое сравнение не записать, поэтому схема ниже его не проверяет. Следите за ним вручную.
 
 ## JSON Schema
 
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "InteractionSettings.schema.json",
   "title": "InteractionSettings",
-  "description": "Настройки взаимодействия игрока с предметами",
+  "description": "Настройки взаимодействия игрока с объектами (Assets/_Project/Data/Interaction Settings.asset).",
   "type": "object",
   "properties": {
-    "interactionDistance": {"type": "number", "minimum": 0, "default": 3},
-    "minDistanceModifier": {"type": "number", "minimum": 0, "default": 0.7},
-    "maxDistanceModifier": {"type": "number", "minimum": 0, "default": 1.5},
-    "maxCarryDistance": {"type": "number", "minimum": 0, "default": 6},
-    "holdDistance": {"type": "number", "minimum": 0, "default": 1},
-    "carryLayer": {"type": "integer", "minimum": 0, "maximum": 31, "default": 12},
-    "maxThrowingHoldTime": {"type": "number", "minimum": 0, "default": 1},
-    "maxThrowPower": {"type": "number", "minimum": 0, "default": 200}
+    "interactionDistance": {
+      "type": "number",
+      "minimum": 0,
+      "default": 3,
+      "description": "Дистанция, на которой InteractionScanner замечает объект, в метрах."
+    },
+    "minDistanceModifier": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0.7,
+      "description": "Множитель к holdDistance для ближайшего положения переносимого предмета."
+    },
+    "maxDistanceModifier": {
+      "type": "number",
+      "minimum": 0,
+      "default": 1.5,
+      "description": "Множитель к holdDistance для дальнего положения предмета. Должен быть не меньше minDistanceModifier (схемой не проверяется)."
+    },
+    "maxCarryDistance": {
+      "type": "number",
+      "minimum": 0,
+      "default": 6,
+      "description": "Если предмет оказался дальше от игрока, он выпадает из рук, в метрах."
+    },
+    "holdDistance": {
+      "type": "number",
+      "minimum": 0,
+      "default": 1,
+      "description": "Расстояние от камеры до предмета при переноске и осмотре, в метрах."
+    },
+    "carryLayer": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 31,
+      "default": 12,
+      "description": "Слой Unity, на который переводится переносимый предмет."
+    },
+    "maxThrowingHoldTime": {
+      "type": "number",
+      "minimum": 0,
+      "default": 1,
+      "description": "Сколько секунд держать Q, чтобы набрать полную силу броска."
+    },
+    "maxThrowPower": {
+      "type": "number",
+      "minimum": 0,
+      "default": 200,
+      "description": "Сила броска при полном заряде (импульс)."
+    }
   },
-  "required": [
-    "interactionDistance", "minDistanceModifier", "maxDistanceModifier",
-    "maxCarryDistance", "holdDistance", "carryLayer",
-    "maxThrowingHoldTime", "maxThrowPower"
-  ],
   "additionalProperties": false
 }
 ```

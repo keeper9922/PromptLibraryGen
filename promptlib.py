@@ -3,9 +3,9 @@
 Примеры:
     python promptlib.py list
     python promptlib.py show doc_info
-    python promptlib.py render doc_info examples/example_coherent/params.yaml
-    python promptlib.py render doc_info examples/example_coherent/params.yaml -o prompt.txt
-    python promptlib.py render-all examples/example_coherent/params.yaml examples/example_coherent/prompts
+    python promptlib.py render doc_info examples/example_laser_maze/params.yaml
+    python promptlib.py render doc_info examples/example_laser_maze/params.yaml -o prompt.txt
+    python promptlib.py render-all examples/example_laser_maze/params.yaml examples/example_laser_maze/prompts
     python promptlib.py test --report tests/RESULTS.md
 """
 import argparse
